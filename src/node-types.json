@@ -92,10 +92,6 @@
         "named": true
       },
       {
-        "type": "list_splat_pattern",
-        "named": true
-      },
-      {
         "type": "subscript",
         "named": true
       },
@@ -439,11 +435,19 @@
         "required": true,
         "types": [
           {
-            "type": "pattern",
+            "type": "attribute",
             "named": true
           },
           {
-            "type": "pattern_list",
+            "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "subscript",
+            "named": true
+          },
+          {
+            "type": "tuple_pattern",
             "named": true
           }
         ]
@@ -2465,6 +2469,10 @@
           "named": true
         },
         {
+          "type": "list_splat_pattern",
+          "named": true
+        },
+        {
           "type": "pattern",
           "named": true
         }
@@ -2519,23 +2527,7 @@
       "required": true,
       "types": [
         {
-          "type": "attribute",
-          "named": true
-        },
-        {
-          "type": "identifier",
-          "named": true
-        },
-        {
-          "type": "list_pattern",
-          "named": true
-        },
-        {
-          "type": "subscript",
-          "named": true
-        },
-        {
-          "type": "tuple_pattern",
+          "type": "pattern",
           "named": true
         }
       ]
@@ -2869,6 +2861,10 @@
       "multiple": true,
       "required": true,
       "types": [
+        {
+          "type": "list_splat_pattern",
+          "named": true
+        },
         {
           "type": "pattern",
           "named": true
@@ -3228,6 +3224,10 @@
       "types": [
         {
           "type": "case_pattern",
+          "named": true
+        },
+        {
+          "type": "list_splat_pattern",
           "named": true
         },
         {
