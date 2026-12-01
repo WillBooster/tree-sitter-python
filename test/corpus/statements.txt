@@ -2277,3 +2277,24 @@ outside()
     (call
       (identifier)
       (argument_list))))
+
+==============================================
+Starred unpacking into grouped and list targets
+==============================================
+
+*(self.value), = items
+[*[head]] = items
+
+---
+
+(module
+  (expression_statement
+    (assignment
+      (pattern_list
+        (list_splat_pattern (tuple_pattern (attribute (identifier) (identifier)))))
+      (identifier)))
+  (expression_statement
+    (assignment
+      (list_pattern
+        (list_splat_pattern (list_pattern (identifier))))
+      (identifier))))
