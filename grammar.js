@@ -325,9 +325,7 @@ module.exports = grammar({
         'try',
         ':',
         field('body', $._suite),
-        repeat($.except_clause),
-        optional($.else_clause),
-        optional($.finally_clause)
+        choice(seq(repeat1($.except_clause), optional($.else_clause), optional($.finally_clause)), $.finally_clause)
       ),
 
     except_clause: ($) =>
