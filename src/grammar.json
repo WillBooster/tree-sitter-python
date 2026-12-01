@@ -4134,6 +4134,10 @@
                   "name": "identifier"
                 },
                 {
+                  "type": "SYMBOL",
+                  "name": "keyword_identifier"
+                },
+                {
                   "type": "ALIAS",
                   "content": {
                     "type": "SYMBOL",
@@ -4159,6 +4163,10 @@
                       {
                         "type": "SYMBOL",
                         "name": "identifier"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "keyword_identifier"
                       },
                       {
                         "type": "ALIAS",

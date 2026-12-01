@@ -627,7 +627,12 @@ module.exports = grammar({
     list_pattern: ($) => seq('[', optional($._target_sequence), ']'),
 
     _tuple_parameter: ($) =>
-      seq('(', commaSep1(choice($.identifier, alias($._tuple_parameter, $.tuple_pattern))), optional(','), ')'),
+      seq(
+        '(',
+        commaSep1(choice($.identifier, $.keyword_identifier, alias($._tuple_parameter, $.tuple_pattern))),
+        optional(','),
+        ')'
+      ),
 
     default_parameter: ($) =>
       seq(
