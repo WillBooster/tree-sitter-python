@@ -31,7 +31,8 @@ const PREC = {
   times: 19,
   unary: 20,
   power: 21,
-  call: 22,
+  await: 22,
+  call: 23,
 };
 
 const SEMICOLON = ';';
@@ -1016,7 +1017,7 @@ module.exports = grammar({
     false: () => 'False',
     none: () => 'None',
 
-    await: ($) => prec(PREC.unary, seq('await', $.primary_expression)),
+    await: ($) => prec(PREC.await, seq('await', $.primary_expression)),
 
     comment: () => token(seq('#', /[^\r\n]*/)),
 

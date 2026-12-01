@@ -1808,3 +1808,23 @@ type(_).foo = bar
             (identifier)))
         (identifier))
       (identifier))))
+
+=====================================
+Await binds before exponentiation
+=====================================
+
+async def square():
+    return await get_value() ** 2
+
+---
+
+(module
+  (function_definition
+    (identifier)
+    (parameters)
+    (block
+      (return_statement
+        (binary_operator
+          (await
+            (call (identifier) (argument_list)))
+          (integer))))))
