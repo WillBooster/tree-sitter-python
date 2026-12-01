@@ -799,13 +799,20 @@ module.exports = grammar({
 
     assignment: ($) =>
       choice(
-        seq(field('left', $._left_hand_side), '=', field('right', $._right_hand_side)),
+        $._plain_assignment,
         seq(
           field('left', $._single_assignment_target),
           ':',
           field('type', $.type),
           optional(seq('=', field('right', $._right_hand_side)))
         )
+      ),
+
+    _plain_assignment: ($) =>
+      seq(
+        field('left', $._left_hand_side),
+        '=',
+        field('right', choice($._right_hand_side, alias($._plain_assignment, $.assignment)))
       ),
 
     _single_assignment_target: ($) =>
@@ -836,7 +843,7 @@ module.exports = grammar({
         seq($._starred_target, ',', optional(seq(commaSep1($.pattern), optional(','))))
       ),
 
-    _right_hand_side: ($) => choice($.expression, $.expression_list, $.assignment, $.augmented_assignment, $.yield),
+    _right_hand_side: ($) => choice($.expression, $.expression_list, $.yield),
 
     yield: ($) => prec.right(seq('yield', choice(seq('from', $.expression), optional($._expressions)))),
 
