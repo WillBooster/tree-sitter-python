@@ -848,15 +848,20 @@ module.exports = grammar({
         seq($._starred_target, ',', optional(seq(commaSep1($.pattern), optional(','))))
       ),
 
-    _right_hand_side: ($) =>
-      choice($._expression_without_named_expression, alias($._assignment_value_list, $.expression_list), $.yield),
+    _right_hand_side: ($) => choice($._assignment_values, $.yield),
+
+    _assignment_values: ($) =>
+      choice($._expression_without_named_expression, alias($._assignment_value_list, $.expression_list)),
 
     _assignment_value_list: ($) =>
       seq($._assignment_value, ',', optional(seq(commaSep1($._assignment_value), optional(',')))),
 
     _assignment_value: ($) => choice($._expression_without_named_expression, $.list_splat),
 
-    yield: ($) => prec.right(seq('yield', choice(seq('from', $.expression), optional($._expressions)))),
+    yield: ($) =>
+      prec.right(
+        seq('yield', choice(seq('from', $._expression_without_named_expression), optional($._assignment_values)))
+      ),
 
     attribute: ($) =>
       prec(PREC.call, seq(field('object', $.primary_expression), '.', field('attribute', $.identifier))),

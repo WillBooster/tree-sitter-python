@@ -5643,6 +5643,19 @@
       "members": [
         {
           "type": "SYMBOL",
+          "name": "_assignment_values"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "yield"
+        }
+      ]
+    },
+    "_assignment_values": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
           "name": "_expression_without_named_expression"
         },
         {
@@ -5653,10 +5666,6 @@
           },
           "named": true,
           "value": "expression_list"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "yield"
         }
       ]
     },
@@ -5758,7 +5767,7 @@
                   },
                   {
                     "type": "SYMBOL",
-                    "name": "expression"
+                    "name": "_expression_without_named_expression"
                   }
                 ]
               },
@@ -5767,7 +5776,7 @@
                 "members": [
                   {
                     "type": "SYMBOL",
-                    "name": "_expressions"
+                    "name": "_assignment_values"
                   },
                   {
                     "type": "BLANK"
