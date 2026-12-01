@@ -92,10 +92,6 @@
         "named": true
       },
       {
-        "type": "list_splat_pattern",
-        "named": true
-      },
-      {
         "type": "subscript",
         "named": true
       },
@@ -375,15 +371,31 @@
             "named": true
           },
           {
-            "type": "augmented_assignment",
+            "type": "boolean_operator",
             "named": true
           },
           {
-            "type": "expression",
+            "type": "comparison_operator",
+            "named": true
+          },
+          {
+            "type": "conditional_expression",
             "named": true
           },
           {
             "type": "expression_list",
+            "named": true
+          },
+          {
+            "type": "lambda",
+            "named": true
+          },
+          {
+            "type": "not_operator",
+            "named": true
+          },
+          {
+            "type": "primary_expression",
             "named": true
           },
           {
@@ -439,11 +451,19 @@
         "required": true,
         "types": [
           {
-            "type": "pattern",
+            "type": "attribute",
             "named": true
           },
           {
-            "type": "pattern_list",
+            "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "subscript",
+            "named": true
+          },
+          {
+            "type": "tuple_pattern",
             "named": true
           }
         ]
@@ -511,19 +531,31 @@
         "required": true,
         "types": [
           {
-            "type": "assignment",
+            "type": "boolean_operator",
             "named": true
           },
           {
-            "type": "augmented_assignment",
+            "type": "comparison_operator",
             "named": true
           },
           {
-            "type": "expression",
+            "type": "conditional_expression",
             "named": true
           },
           {
             "type": "expression_list",
+            "named": true
+          },
+          {
+            "type": "lambda",
+            "named": true
+          },
+          {
+            "type": "not_operator",
+            "named": true
+          },
+          {
+            "type": "primary_expression",
             "named": true
           },
           {
@@ -2465,6 +2497,10 @@
           "named": true
         },
         {
+          "type": "list_splat_pattern",
+          "named": true
+        },
+        {
           "type": "pattern",
           "named": true
         }
@@ -2519,15 +2555,7 @@
       "required": true,
       "types": [
         {
-          "type": "attribute",
-          "named": true
-        },
-        {
-          "type": "identifier",
-          "named": true
-        },
-        {
-          "type": "subscript",
+          "type": "pattern",
           "named": true
         }
       ]
@@ -2861,6 +2889,10 @@
       "multiple": true,
       "required": true,
       "types": [
+        {
+          "type": "list_splat_pattern",
+          "named": true
+        },
         {
           "type": "pattern",
           "named": true
@@ -3220,6 +3252,10 @@
       "types": [
         {
           "type": "case_pattern",
+          "named": true
+        },
+        {
+          "type": "list_splat_pattern",
           "named": true
         },
         {
@@ -3642,11 +3678,31 @@
       "required": false,
       "types": [
         {
-          "type": "expression",
+          "type": "boolean_operator",
+          "named": true
+        },
+        {
+          "type": "comparison_operator",
+          "named": true
+        },
+        {
+          "type": "conditional_expression",
           "named": true
         },
         {
           "type": "expression_list",
+          "named": true
+        },
+        {
+          "type": "lambda",
+          "named": true
+        },
+        {
+          "type": "not_operator",
+          "named": true
+        },
+        {
+          "type": "primary_expression",
           "named": true
         }
       ]
