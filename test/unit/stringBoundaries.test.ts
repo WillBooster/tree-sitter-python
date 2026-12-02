@@ -121,3 +121,25 @@ test('preserves raw quote escapes and accepts physical endings only after odd ba
     parser.delete();
   }
 });
+
+test('ends octal escapes before non-octal digits and after three digits', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(
+    await Language.load(path.resolve(import.meta.dirname, '../../tree-sitter-python.wasm'))
+  );
+  const tree = parser.parse(String.raw`text = "\078\9"
+data = b"\128\0000"
+message = f"{name}\19"`)!;
+  try {
+    expect(tree.rootNode.hasError).toBe(false);
+    expect(tree.rootNode.descendantsOfType('escape_sequence').map((node) => node.text)).toEqual([
+      String.raw`\07`,
+      String.raw`\12`,
+      String.raw`\000`,
+      String.raw`\1`,
+    ]);
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
