@@ -1007,7 +1007,7 @@ module.exports = grammar({
               /u[a-fA-F\d]{4}/,
               /U[a-fA-F\d]{8}/,
               /x[a-fA-F\d]{2}/,
-              /\d{1,3}/,
+              /[0-7]{1,3}/,
               /\r\n?|\n/,
               /['"abfrntv\\]/,
               /N\{[^}]+\}/
