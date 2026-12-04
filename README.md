@@ -74,7 +74,7 @@ The package also ships the node types in `src/node-types.json`.
 Qualified generic bases use `member_type` inside `generic_type`. Generic bases in annotations also recognize the contextual identifier spellings `match`, `print`, `exec` and `lazy`, while ordinary value subscripts retain their expression trees. Plain qualified generic arguments also expose `member_type` inside their `type` operand. Structured unpacked annotations and unpacked generic arguments use a `type` child inside `splat_type`. Expression-valued starred parameter annotations, such as `*args: *factory()`, keep a direct expression child instead. Ordinary value unpacks keep their expression tree.
 
 In Rust, depend on the [crate](https://crates.io/crates/willbooster-tree-sitter-python) and on
-[willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter) 26.3.0 through 27.x:
+[willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter) 23.1.0 through 23.x or 26.3.0 through 27.x:
 
 ```sh
 cargo add willbooster-tree-sitter@27.0.0 --rename tree-sitter
