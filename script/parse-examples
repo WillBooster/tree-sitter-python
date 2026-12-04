@@ -13,17 +13,25 @@ fi
 # Each example repository is pinned to a commit so that the list of failures changes only with the grammar.
 # Moving a pin requires running this script without --check to update the list. The checkouts under
 # examples/ belong to this script: local changes there are discarded so that the pinned files are parsed.
-# The hosts occasionally answer with a server error, so each fetch is retried in place.
+# Patterns after the commit (gitignore syntax) limit the checkout to those files, and only their contents are
+# downloaded. The hosts occasionally answer with a server error, so each fetch is retried in place.
 clone() {
-  local dir=examples/$1
-  if [[ $(git -C "$dir" rev-parse HEAD 2> /dev/null) != "$3" ]]; then
-    if [[ ! -d $dir/.git ]]; then
-      rm -rf "$dir"
-      git init -q "$dir"
-    fi
+  local dir=examples/$1 url=$2 commit=$3
+  shift 3
+  if [[ ! -d $dir/.git ]]; then
+    rm -rf "$dir"
+    git init -q "$dir"
+  fi
+  git -C "$dir" config remote.origin.url "$url"
+  local filter=
+  if (($# > 0)); then
+    git -C "$dir" sparse-checkout set --no-cone "$@"
+    filter=--filter=blob:none
+  fi
+  if [[ $(git -C "$dir" rev-parse HEAD 2> /dev/null) != "$commit" ]]; then
     local attempt
     for attempt in 1 2 3 4; do
-      if git -C "$dir" fetch -q --depth=1 "$2" "$3"; then
+      if git -C "$dir" fetch -q --depth=1 ${filter:+"$filter"} origin "$commit"; then
         break
       fi
       if [[ $attempt == 4 ]]; then
@@ -31,7 +39,7 @@ clone() {
       fi
       sleep $((attempt * 15))
     done
-    git -C "$dir" checkout -q -f --detach "$3"
+    git -C "$dir" checkout -q -f --detach "$commit"
   fi
   git -C "$dir" reset -q --hard
   git -C "$dir" clean -q -ffdx
@@ -42,10 +50,30 @@ cd "$(dirname "$0")/.."
 # than the sources, so this checkout's parser is compiled into a cache of its own.
 export TREE_SITTER_LIBDIR=$PWD/.tmp/tree-sitter-lib
 
-clone cpython https://github.com/python/cpython c6c060843b7635b5a1f82e0983d803eb0d185b5d
-clone django https://github.com/django/django dab0a5c47f159eb58472110dcbc10bd4a9b01adb
-clone flask https://github.com/pallets/flask d086db856be187255b8ec61ef409357393020f32
-clone numpy https://github.com/numpy/numpy 70fa99843c75ae12434805bb4b1b07b94598c5c9
+# Each line ends with the SPDX identifier of the repository's license. Where patterns are given, they also leave out
+# tests, vendored code, and generated code.
+# The language implementation and its standard library
+clone cpython https://github.com/python/cpython c6c060843b7635b5a1f82e0983d803eb0d185b5d # Python-2.0
+# Web frameworks
+clone django https://github.com/django/django dab0a5c47f159eb58472110dcbc10bd4a9b01adb # BSD-3-Clause
+clone flask https://github.com/pallets/flask d086db856be187255b8ec61ef409357393020f32 # BSD-3-Clause
+# Typed web services and data validation
+clone fastapi https://github.com/fastapi/fastapi 8e36534d99c08c75ee1cbaa76c2e902235bfe402 '/fastapi/**/*.py' # MIT
+clone pydantic https://github.com/pydantic/pydantic 10737eebc71a7d079cbd8f8522315c912e89a029 '/pydantic/**/*.py' # MIT
+# Numerical computing, data analysis, and machine learning
+clone numpy https://github.com/numpy/numpy 70fa99843c75ae12434805bb4b1b07b94598c5c9 # BSD-3-Clause
+clone pandas https://github.com/pandas-dev/pandas 92363de4d8c16b5c0edd5736ef2ea5e1728de423 \
+  '/pandas/**/*.py' '!/pandas/tests/**' '!/pandas/util/version/**' # BSD-3-Clause
+clone scikit-learn https://github.com/scikit-learn/scikit-learn 5f8d767e4c65cf91f55486738ddbed226d71c7db \
+  '/sklearn/**/*.py' '!**/tests/**' '!/sklearn/externals/**' # BSD-3-Clause
+# Command-line and DevOps tools
+clone ansible https://github.com/ansible/ansible 439ded179564fd24b76b811545d57002da06a64e \
+  '/lib/ansible/**/*.py' '!/lib/ansible/_internal/_wrapt.py' '!/lib/ansible/module_utils/compat/version.py' \
+  '!/lib/ansible/module_utils/distro/_distro.py' '!/lib/ansible/module_utils/six/**' # GPL-3.0
+clone poetry https://github.com/python-poetry/poetry 3cc663a738522c90dc2b50fcadc74e39ada4b73a '/src/**/*.py' # MIT
+# An application on the latest Python, with `match` statements and PEP 695 type parameters
+clone home-assistant https://github.com/home-assistant/core 03973e7343c5c33152639b11161de1f83b05e3a3 \
+  '/homeassistant/**/*.py' '!/homeassistant/generated/**' # Apache-2.0
 
 files=$(mktemp)
 output=$(mktemp)
