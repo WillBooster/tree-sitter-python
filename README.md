@@ -81,6 +81,8 @@ cargo add willbooster-tree-sitter@27.0.0 --rename tree-sitter
 cargo add willbooster-tree-sitter-python --rename tree-sitter-python
 ```
 
+Projects whose Cargo minimum publish age excludes 27.0.0 can use the supported 23.x runtime with `cargo add willbooster-tree-sitter@23.1.0 --rename tree-sitter`.
+
 ```rust
 let mut parser = tree_sitter::Parser::new();
 parser.set_language(&tree_sitter_python::LANGUAGE.into())?;
