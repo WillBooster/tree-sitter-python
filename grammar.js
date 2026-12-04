@@ -561,7 +561,7 @@ module.exports = grammar({
           $.true,
           $.false,
           $.none,
-          seq(optional('-'), choice($.integer, $.float)),
+          seq(optional(choice('-', '+')), choice($.integer, $.float)),
           $.complex_pattern,
           $.dotted_name,
           '_'
@@ -588,7 +588,10 @@ module.exports = grammar({
     class_pattern: ($) => seq($.dotted_name, '(', optional(seq(commaSep1($.case_pattern), optional(','))), ')'),
 
     complex_pattern: ($) =>
-      prec(1, seq(optional('-'), choice($.integer, $.float), choice('+', '-'), choice($.integer, $.float))),
+      prec(
+        1,
+        seq(optional(choice('-', '+')), choice($.integer, $.float), choice('+', '-'), choice($.integer, $.float))
+      ),
 
     _parameters: ($) => seq(commaSep1($.parameter), optional(',')),
 
