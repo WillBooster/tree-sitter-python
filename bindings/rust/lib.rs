@@ -1,8 +1,7 @@
 //! This crate provides Python language support for the [tree-sitter] parsing library.
 //!
 //! Its ABI (`0x5742000e`) rejects upstream Tree-sitter runtimes and WillBooster runtimes prior to
-//! 23.1.0. Use this crate with [willbooster-tree-sitter] 26.3.0 through 27.x, the runtime
-//! line it is tested and fuzzed with.
+//! 23.1.0. Use this crate with [willbooster-tree-sitter] 26.3.0 through 27.x. Tests and fuzzing use 27.0.0.
 //!
 //! Typically, you will use the [`LANGUAGE`] constant to add this language to a
 //! tree-sitter [`Parser`], and then use the parser to parse some code:
