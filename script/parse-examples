@@ -71,6 +71,8 @@ clone ansible https://github.com/ansible/ansible 439ded179564fd24b76b811545d5700
   '/lib/ansible/**/*.py' '!/lib/ansible/_internal/_wrapt.py' '!/lib/ansible/module_utils/compat/version.py' \
   '!/lib/ansible/module_utils/distro/_distro.py' '!/lib/ansible/module_utils/six/**' # GPL-3.0
 clone poetry https://github.com/python-poetry/poetry 3cc663a738522c90dc2b50fcadc74e39ada4b73a '/src/**/*.py' # MIT
+# A source formatter with typed syntax and line-transformation code
+clone black https://github.com/psf/black ffc2ab3ea76c5d6e3eaabf0e3be2ff8da129b44e '/src/black/**/*.py' # MIT
 # An application on the latest Python, with `match` statements and PEP 695 type parameters
 clone home-assistant https://github.com/home-assistant/core 03973e7343c5c33152639b11161de1f83b05e3a3 \
   '/homeassistant/**/*.py' '!/homeassistant/generated/**' # Apache-2.0
