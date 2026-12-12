@@ -138,7 +138,7 @@ Tests and `script/parse-examples` keep native parser builds under this checkout'
 See `test/unit/run.ts`, `test/unit/deepIndentation.test.ts`, and `script/parse-examples`
 for their build locations and cleanup.
 
-CI also runs these tests on Linux arm64 and macOS, where the CLI compiles the parser and the scanner with the platform's
+CI also runs these tests on Linux arm64, where the CLI compiles the parser and the scanner with the platform's
 C compiler as the crate does for its users, and fuzzes the parser with libFuzzer and sanitizers
 (`.github/workflows/robustness.yml`).
 
