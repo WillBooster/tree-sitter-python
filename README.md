@@ -131,7 +131,7 @@ After changing the grammar or `tree-sitter.json`, run `bun run generate` and com
   being edited. It loads the Wasm build through @willbooster/web-tree-sitter, which `bun run build/ci` rebuilds after
   regenerating the parser;
 - a native CLI crash regression for deeply indented strings (`test/unit/deepIndentation.test.ts`);
-- a check that `package.json` and `Cargo.lock` test the same runtime version (`test/unit/runtimeVersion.test.ts`);
+- a check that `package.json` and `Cargo.lock` test the same runtime version (`script/runtime-version`);
 - checks that the Wasm build parses in Chromium (`test/unit/browser/`) and in Cloudflare Workers with and without
   Node.js compatibility (`test/unit/workerd.test.ts`). Run `bun run test/ci-setup` once to install Chromium.
 
