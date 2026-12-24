@@ -31,11 +31,10 @@ enum TokenType {
 typedef enum {
     SingleQuote = 1 << 0,
     DoubleQuote = 1 << 1,
-    BackQuote = 1 << 2,
-    Raw = 1 << 3,
-    Format = 1 << 4,
-    Triple = 1 << 5,
-    Bytes = 1 << 6,
+    Raw = 1 << 2,
+    Format = 1 << 3,
+    Triple = 1 << 4,
+    Bytes = 1 << 5,
 } Flags;
 
 typedef struct {
@@ -51,10 +50,7 @@ static inline bool is_triple(Delimiter delimiter) { return delimiter.flags & Tri
 static inline bool is_bytes(Delimiter delimiter) { return delimiter.flags & Bytes; }
 
 static inline int32_t end_character(Delimiter delimiter) {
-    return (delimiter.flags & SingleQuote) ? '\''
-         : (delimiter.flags & DoubleQuote) ? '"'
-         : (delimiter.flags & BackQuote)   ? '`'
-                                           : 0;
+    return (delimiter.flags & SingleQuote) ? '\'' : (delimiter.flags & DoubleQuote) ? '"' : 0;
 }
 
 enum {
@@ -423,11 +419,7 @@ bool tree_sitter_python_external_scanner_scan(void *payload, TSLexer *lexer, con
         }
 
         int32_t quote = lexer->lookahead;
-        if (quote == '`') {
-            delimiter.flags |= BackQuote;
-            advance(lexer);
-            lexer->mark_end(lexer);
-        } else if (quote == '\'' || quote == '"') {
+        if (quote == '\'' || quote == '"') {
             delimiter.flags |= quote == '\'' ? SingleQuote : DoubleQuote;
             advance(lexer);
             lexer->mark_end(lexer);
@@ -439,9 +431,6 @@ bool tree_sitter_python_external_scanner_scan(void *payload, TSLexer *lexer, con
                     delimiter.flags |= Triple;
                 }
             }
-        }
-
-        if (end_character(delimiter)) {
             array_push(&scanner->delimiters, delimiter);
             lexer->result_symbol = STRING_START;
             scanner->inside_interpolated_string = is_format(delimiter);
