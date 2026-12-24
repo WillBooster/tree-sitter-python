@@ -14,7 +14,6 @@ Integers
 1_1
 0B1_1
 0O1_1
-0L
 
 --------------------------------------------------------------------------------
 
@@ -31,8 +30,6 @@ Integers
   (expression_statement
     (unary_operator
       (integer)))
-  (expression_statement
-    (integer))
   (expression_statement
     (integer))
   (expression_statement

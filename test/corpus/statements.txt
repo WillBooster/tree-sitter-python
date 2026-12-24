@@ -117,71 +117,6 @@ from __future__ import (absolute_import, division, print_function,
       (identifier))))
 
 ================================================================================
-Print statements
-================================================================================
-
-print a
-print b, c
-print 0 or 1, 1 or 0,
-print 0 or 1
-print not True
-
---------------------------------------------------------------------------------
-
-(module
-  (print_statement
-    (identifier))
-  (print_statement
-    (identifier)
-    (identifier))
-  (print_statement
-    (boolean_operator
-      (integer)
-      (integer))
-    (boolean_operator
-      (integer)
-      (integer)))
-  (print_statement
-    (boolean_operator
-      (integer)
-      (integer)))
-  (print_statement
-    (not_operator
-      (true))))
-
-================================================================================
-Print statements with redirection
-================================================================================
-
-print >> a
-print >> a, "b", "c"
-print >> a, *b, c
-
---------------------------------------------------------------------------------
-
-(module
-  (print_statement
-    (chevron
-      (identifier)))
-  (print_statement
-    (chevron
-      (identifier))
-    (string
-      (string_start)
-      (string_content)
-      (string_end))
-    (string
-      (string_start)
-      (string_content)
-      (string_end)))
-  (print_statement
-    (chevron
-      (identifier))
-    (list_splat
-      (identifier))
-    (identifier)))
-
-================================================================================
 Assert statements
 ================================================================================
 
@@ -432,11 +367,11 @@ For statements
 ================================================================================
 
 for line, i in lines:
-  print line
+  print(line)
   for character, j in line:
-    print character
+    print(character)
 else:
-  print x
+  print(x)
 
 for x, in [(1,), (2,), (3,)]:
   x
@@ -450,20 +385,29 @@ for x, in [(1,), (2,), (3,)]:
       (identifier))
     right: (identifier)
     body: (block
-      (print_statement
-        argument: (identifier))
+      (expression_statement
+        (call
+          function: (identifier)
+          arguments: (argument_list
+            (identifier))))
       (for_statement
         left: (pattern_list
           (identifier)
           (identifier))
         right: (identifier)
         body: (block
-          (print_statement
-            argument: (identifier)))))
+          (expression_statement
+            (call
+              function: (identifier)
+              arguments: (argument_list
+                (identifier)))))))
     alternative: (else_clause
       body: (block
-        (print_statement
-          argument: (identifier)))))
+        (expression_statement
+          (call
+            function: (identifier)
+            arguments: (argument_list
+              (identifier)))))))
   (for_statement
     left: (pattern_list
       (identifier))
@@ -798,9 +742,6 @@ async def d(a:str="default", b=c) -> None:
 Function definitions
 ================================================================================
 
-def e((a,b)):
-  return (a,b)
-
 def e(*list: str):
   pass
 
@@ -825,17 +766,6 @@ def foo():
 --------------------------------------------------------------------------------
 
 (module
-  (function_definition
-    name: (identifier)
-    parameters: (parameters
-      (tuple_pattern
-        (identifier)
-        (identifier)))
-    body: (block
-      (return_statement
-        (tuple
-          (identifier)
-          (identifier)))))
   (function_definition
     name: (identifier)
     parameters: (parameters
@@ -1127,22 +1057,31 @@ raise RunTimeError('NO') from e
 Comments
 ================================================================================
 
-print a
+print(a)
 # hi
-print b # bye
-print c
+print(b) # bye
+print(c)
 
 --------------------------------------------------------------------------------
 
 (module
-  (print_statement
-    (identifier))
+  (expression_statement
+    (call
+      (identifier)
+      (argument_list
+        (identifier))))
   (comment)
-  (print_statement
-    (identifier))
+  (expression_statement
+    (call
+      (identifier)
+      (argument_list
+        (identifier))))
   (comment)
-  (print_statement
-    (identifier)))
+  (expression_statement
+    (call
+      (identifier)
+      (argument_list
+        (identifier)))))
 
 ================================================================================
 Comments at different indentation levels
@@ -1250,16 +1189,19 @@ def a():
 Newline tokens followed by comments
 ================================================================================
 
-print "a"
+print("a")
   # We need to recognize the newline *preceding* this comment, because there's no newline after it
 --------------------------------------------------------------------------------
 
 (module
-  (print_statement
-    (string
-      (string_start)
-      (string_content)
-      (string_end)))
+  (expression_statement
+    (call
+      (identifier)
+      (argument_list
+        (string
+          (string_start)
+          (string_content)
+          (string_end)))))
   (comment))
 
 ================================================================================
@@ -1277,48 +1219,6 @@ global a, b
   (global_statement
     (identifier)
     (identifier)))
-
-================================================================================
-Exec statements
-================================================================================
-
-exec '1+1'
-exec 'x+=1' in None
-exec 'x+=1' in a, b
-func = "print"
-exec func in {}
-
---------------------------------------------------------------------------------
-
-(module
-  (exec_statement
-    (string
-      (string_start)
-      (string_content)
-      (string_end)))
-  (exec_statement
-    (string
-      (string_start)
-      (string_content)
-      (string_end))
-    (none))
-  (exec_statement
-    (string
-      (string_start)
-      (string_content)
-      (string_end))
-    (identifier)
-    (identifier))
-  (expression_statement
-    (assignment
-      (identifier)
-      (string
-        (string_start)
-        (string_content)
-        (string_end))))
-  (exec_statement
-    (identifier)
-    (dictionary)))
 
 ================================================================================
 Extra newlines
@@ -2291,10 +2191,16 @@ Starred unpacking into grouped and list targets
   (expression_statement
     (assignment
       (pattern_list
-        (list_splat_pattern (tuple_pattern (attribute (identifier) (identifier)))))
+        (list_splat_pattern
+          (tuple_pattern
+            (attribute
+              (identifier)
+              (identifier)))))
       (identifier)))
   (expression_statement
     (assignment
       (list_pattern
-        (list_splat_pattern (list_pattern (identifier))))
+        (list_splat_pattern
+          (list_pattern
+            (identifier))))
       (identifier))))
