@@ -401,7 +401,7 @@ module.exports = grammar({
         )
       ),
 
-    _type_parameter_name: ($) => choice($.identifier, alias(choice('type', 'match', 'lazy'), $.identifier)),
+    _type_parameter_name: ($) => choice($.identifier, $.keyword_identifier),
 
     _default_member_base: ($) =>
       choice(

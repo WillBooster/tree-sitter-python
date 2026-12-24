@@ -2098,26 +2098,8 @@
           "name": "identifier"
         },
         {
-          "type": "ALIAS",
-          "content": {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "STRING",
-                "value": "type"
-              },
-              {
-                "type": "STRING",
-                "value": "match"
-              },
-              {
-                "type": "STRING",
-                "value": "lazy"
-              }
-            ]
-          },
-          "named": true,
-          "value": "identifier"
+          "type": "SYMBOL",
+          "name": "keyword_identifier"
         }
       ]
     },
