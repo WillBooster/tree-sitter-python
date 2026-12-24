@@ -11,7 +11,7 @@ test('exposes exception types and identifier aliases through fields', () => {
   try {
     for (const keyword of ['except', 'except*']) {
       for (const exception of ['Error', '(First, Second)', 'First if flag else Second', 'factory()']) {
-        for (const alias of ['caught', 'match', 'type', 'lazy', 'print']) {
+        for (const alias of ['caught', 'match', 'type', 'lazy']) {
           const source = `try:\n    pass\n${keyword} ${exception} as ${alias}:\n    use(${alias})\nafter = 1\n`;
           const tree = parser.parse(source)!;
           try {

@@ -62,10 +62,6 @@
         "named": true
       },
       {
-        "type": "tuple_pattern",
-        "named": true
-      },
-      {
         "type": "typed_default_parameter",
         "named": true
       },
@@ -709,10 +705,6 @@
           "named": true
         },
         {
-          "type": "exec_statement",
-          "named": true
-        },
-        {
           "type": "expression_statement",
           "named": true
         },
@@ -758,10 +750,6 @@
         },
         {
           "type": "pass_statement",
-          "named": true
-        },
-        {
-          "type": "print_statement",
           "named": true
         },
         {
@@ -1022,21 +1010,6 @@
     }
   },
   {
-    "type": "chevron",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": false,
-      "required": true,
-      "types": [
-        {
-          "type": "expression",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
     "type": "class_definition",
     "named": true,
     "fields": {
@@ -1129,10 +1102,6 @@
           },
           {
             "type": "<=",
-            "named": false
-          },
-          {
-            "type": "<>",
             "named": false
           },
           {
@@ -1311,10 +1280,6 @@
         "types": [
           {
             "type": "identifier",
-            "named": true
-          },
-          {
-            "type": "tuple_pattern",
             "named": true
           }
         ]
@@ -1693,36 +1658,6 @@
       "types": [
         {
           "type": "block",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "exec_statement",
-    "named": true,
-    "fields": {
-      "code": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "identifier",
-            "named": true
-          },
-          {
-            "type": "string",
-            "named": true
-          }
-        ]
-      }
-    },
-    "children": {
-      "multiple": true,
-      "required": false,
-      "types": [
-        {
-          "type": "expression",
           "named": true
         }
       ]
@@ -2652,10 +2587,6 @@
           "named": true
         },
         {
-          "type": "exec_statement",
-          "named": true
-        },
-        {
           "type": "expression_statement",
           "named": true
         },
@@ -2701,10 +2632,6 @@
         },
         {
           "type": "pass_statement",
-          "named": true
-        },
-        {
-          "type": "print_statement",
           "named": true
         },
         {
@@ -2908,36 +2835,6 @@
     "type": "positional_separator",
     "named": true,
     "fields": {}
-  },
-  {
-    "type": "print_statement",
-    "named": true,
-    "fields": {
-      "argument": {
-        "multiple": true,
-        "required": false,
-        "types": [
-          {
-            "type": "expression",
-            "named": true
-          },
-          {
-            "type": "list_splat",
-            "named": true
-          }
-        ]
-      }
-    },
-    "children": {
-      "multiple": false,
-      "required": false,
-      "types": [
-        {
-          "type": "chevron",
-          "named": true
-        }
-      ]
-    }
   },
   {
     "type": "raise_statement",
@@ -3829,10 +3726,6 @@
     "named": false
   },
   {
-    "type": "<>",
-    "named": false
-  },
-  {
     "type": "=",
     "named": false
   },
@@ -3966,10 +3859,6 @@
     "named": false
   },
   {
-    "type": "exec",
-    "named": false
-  },
-  {
     "type": "false",
     "named": true
   },
@@ -4052,10 +3941,6 @@
   },
   {
     "type": "pass",
-    "named": false
-  },
-  {
-    "type": "print",
     "named": false
   },
   {

@@ -55,7 +55,6 @@ module.exports = grammar({
     [$.tuple, $.tuple_pattern],
     [$.list, $.list_pattern],
     [$.with_item, $.tuple],
-    [$.print_statement, $.primary_expression],
     [$.match_statement, $.primary_expression],
   ],
 
@@ -159,7 +158,6 @@ module.exports = grammar({
         $.import_statement,
         $.lazy_import_statement,
         $.import_from_statement,
-        $.print_statement,
         $.assert_statement,
         $.expression_statement,
         $.return_statement,
@@ -170,7 +168,6 @@ module.exports = grammar({
         $.continue_statement,
         $.global_statement,
         $.nonlocal_statement,
-        $.exec_statement,
         $.type_alias_statement
       ),
 
@@ -198,29 +195,6 @@ module.exports = grammar({
     aliased_import: ($) => seq(field('name', $.dotted_name), 'as', field('alias', $.identifier)),
 
     wildcard_import: () => '*',
-
-    print_statement: ($) =>
-      choice(
-        // Python 3 reads these statements as expression lists, which can unpack their elements.
-        prec(
-          1,
-          seq(
-            'print',
-            $.chevron,
-            repeat(seq(',', field('argument', choice($.expression, $.list_splat)))),
-            optional(',')
-          )
-        ),
-        prec(
-          -3,
-          prec.dynamic(
-            -1,
-            seq('print', commaSep1(field('argument', choice($.expression, $.list_splat))), optional(','))
-          )
-        )
-      ),
-
-    chevron: ($) => seq('>>', $.expression),
 
     assert_statement: ($) => seq('assert', commaSep1($.expression)),
 
@@ -378,9 +352,6 @@ module.exports = grammar({
 
     nonlocal_statement: ($) => seq('nonlocal', commaSep1($.identifier)),
 
-    exec_statement: ($) =>
-      seq('exec', field('code', choice($.string, $.identifier)), optional(seq('in', commaSep1($.expression)))),
-
     type_alias_statement: ($) =>
       seq('type', field('left', alias($._type_alias_name, $.type)), '=', field('right', $.type)),
 
@@ -431,12 +402,7 @@ module.exports = grammar({
         )
       ),
 
-    _type_parameter_name: ($) =>
-      choice(
-        $.identifier,
-        alias(choice('type', 'match', 'lazy'), $.identifier),
-        prec(-3, alias(choice('print', 'exec'), $.identifier))
-      ),
+    _type_parameter_name: ($) => choice($.identifier, alias(choice('type', 'match', 'lazy'), $.identifier)),
 
     _default_member_base: ($) =>
       choice(
@@ -602,7 +568,6 @@ module.exports = grammar({
         $.default_parameter,
         $.typed_default_parameter,
         $.list_splat_pattern,
-        alias($._tuple_parameter, $.tuple_pattern),
         $.keyword_separator,
         $.positional_separator,
         $.dictionary_splat_pattern
@@ -628,20 +593,7 @@ module.exports = grammar({
 
     list_pattern: ($) => seq('[', optional($._target_sequence), ']'),
 
-    _tuple_parameter: ($) =>
-      seq(
-        '(',
-        commaSep1(choice($.identifier, $.keyword_identifier, alias($._tuple_parameter, $.tuple_pattern))),
-        optional(','),
-        ')'
-      ),
-
-    default_parameter: ($) =>
-      seq(
-        field('name', choice($.identifier, alias($._tuple_parameter, $.tuple_pattern))),
-        '=',
-        field('value', $.expression)
-      ),
+    default_parameter: ($) => seq(field('name', $.identifier), '=', field('value', $.expression)),
 
     typed_default_parameter: ($) =>
       prec(
@@ -772,7 +724,6 @@ module.exports = grammar({
                   '!=',
                   '>=',
                   '>',
-                  '<>',
                   'in',
                   alias($._not_in, 'not in'),
                   'is',
@@ -1032,10 +983,10 @@ module.exports = grammar({
     integer: () =>
       token(
         choice(
-          seq(choice('0x', '0X'), repeat1(/_?[A-Fa-f0-9]+/), optional(/[Ll]/)),
-          seq(choice('0o', '0O'), repeat1(/_?[0-7]+/), optional(/[Ll]/)),
-          seq(choice('0b', '0B'), repeat1(/_?[0-1]+/), optional(/[Ll]/)),
-          seq(repeat1(/[0-9]+_?/), choice(optional(/[Ll]/), optional(/[jJ]/)))
+          seq(choice('0x', '0X'), repeat1(/_?[A-Fa-f0-9]+/)),
+          seq(choice('0o', '0O'), repeat1(/_?[0-7]+/)),
+          seq(choice('0b', '0B'), repeat1(/_?[0-1]+/)),
+          seq(repeat1(/[0-9]+_?/), optional(/[jJ]/))
         )
       ),
 
@@ -1059,11 +1010,7 @@ module.exports = grammar({
     // @ts-expect-error -- tree-sitter's regex engine takes Unicode property escapes without the `u` flag, which would be recorded in src/grammar.json.
     identifier: () => /[_\p{XID_Start}][_\p{XID_Continue}]*/,
 
-    keyword_identifier: ($) =>
-      choice(
-        prec(-3, alias(choice('print', 'exec', 'async', 'await'), $.identifier)),
-        alias(choice('type', 'match', 'lazy'), $.identifier)
-      ),
+    keyword_identifier: ($) => alias(choice('type', 'match', 'lazy'), $.identifier),
 
     true: () => 'True',
     false: () => 'False',

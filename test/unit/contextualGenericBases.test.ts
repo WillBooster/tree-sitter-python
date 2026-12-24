@@ -9,7 +9,7 @@ const language = await Language.load(path.join(import.meta.dirname, '../../tree-
 test('parses contextual names as generic bases only in annotations', () => {
   const parser = new Parser().setLanguage(language);
   try {
-    for (const name of ['match', 'print', 'exec', 'lazy']) {
+    for (const name of ['match', 'lazy']) {
       for (const annotation of [
         `value: ${name}[int] = None`,
         `def f(value: ${name}[int]): pass`,

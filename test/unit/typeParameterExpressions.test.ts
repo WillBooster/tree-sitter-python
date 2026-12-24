@@ -73,7 +73,7 @@ test('retains contextual names in defaulted type parameters', async () => {
     await Language.load(path.resolve(import.meta.dirname, '../../tree-sitter-python.wasm'))
   );
   try {
-    for (const name of ['lazy', 'type', 'match', 'print', 'exec']) {
+    for (const name of ['lazy', 'type', 'match']) {
       for (const parameter of [`${name} = int`, `*${name} = *tuple[int]`, `**${name} = [int]`]) {
         for (const source of [
           `class C[${parameter}]: pass`,
