@@ -73,7 +73,7 @@ module.exports = grammar({
     sym('line_continuation'),
   ],
 
-  inline: ($) => [$.keyword_identifier],
+  inline: ($) => [$._simple_statement, $._compound_statement, $.keyword_identifier],
 
   reserved: {
     global: () => [
