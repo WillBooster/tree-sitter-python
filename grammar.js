@@ -1007,8 +1007,10 @@ module.exports = grammar({
       );
     },
 
-    // @ts-expect-error -- tree-sitter's regex engine takes Unicode property escapes without the `u` flag, which would be recorded in src/grammar.json.
-    identifier: () => /[_\p{XID_Start}][_\p{XID_Continue}]*/,
+    // Like CPython's tokenizer, takes every non-ASCII character without checking its Unicode properties, except the
+    // layout characters in `extras`.
+    identifier: () =>
+      /[A-Za-z_\u0080-\u200A\u200C-\u205F\u2061-\uFEFE\uFF00-\u{10FFFF}][0-9A-Za-z_\u0080-\u200A\u200C-\u205F\u2061-\uFEFE\uFF00-\u{10FFFF}]*/u,
 
     keyword_identifier: ($) => alias(choice('type', 'match', 'lazy'), $.identifier),
 

@@ -6966,7 +6966,8 @@
     },
     "identifier": {
       "type": "PATTERN",
-      "value": "[_\\p{XID_Start}][_\\p{XID_Continue}]*"
+      "value": "[A-Za-z_\\u0080-\\u200A\\u200C-\\u205F\\u2061-\\uFEFE\\uFF00-\\u{10FFFF}][0-9A-Za-z_\\u0080-\\u200A\\u200C-\\u205F\\u2061-\\uFEFE\\uFF00-\\u{10FFFF}]*",
+      "flags": "u"
     },
     "keyword_identifier": {
       "type": "ALIAS",

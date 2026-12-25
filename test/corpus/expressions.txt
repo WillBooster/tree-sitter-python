@@ -1766,3 +1766,19 @@ async def square():
               (identifier)
               (argument_list)))
           (integer))))))
+
+================================================================================
+Identifiers with non-ASCII characters
+================================================================================
+
+名前 = café + 𝑥
+
+--------------------------------------------------------------------------------
+
+(module
+  (expression_statement
+    (assignment
+      (identifier)
+      (binary_operator
+        (identifier)
+        (identifier)))))
