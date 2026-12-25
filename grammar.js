@@ -37,6 +37,14 @@ const PREC = {
 
 const SEMICOLON = ';';
 
+// The scanner reads brackets. `mergeableExternals` takes only named tokens, so aliases keep the usual node types.
+const OPEN_PAREN = alias(sym('_open_paren'), '(');
+const CLOSE_PAREN = alias(sym('_close_paren'), ')');
+const OPEN_BRACKET = alias(sym('_open_bracket'), '[');
+const CLOSE_BRACKET = alias(sym('_close_bracket'), ']');
+const OPEN_BRACE = alias(sym('_open_brace'), '{');
+const CLOSE_BRACE = alias(sym('_close_brace'), '}');
+
 // oxlint-disable-next-line unicorn/prefer-module -- This package is CommonJS, so tree-sitter loads grammar.js as CommonJS.
 module.exports = grammar({
   name: 'python',
@@ -61,16 +69,29 @@ module.exports = grammar({
 
     sym('comment'),
 
-    '(',
-    ')',
-    '[',
-    ']',
-    '{',
-    '}',
+    sym('_open_paren'),
+    sym('_close_paren'),
+    sym('_open_bracket'),
+    sym('_close_bracket'),
+    sym('_open_brace'),
+    sym('_close_brace'),
     'except',
     sym('_format_specifier_content'),
     sym('_line_break'),
     sym('line_continuation'),
+  ],
+
+  // Listing the layout tokens as well would shrink the Wasm by another 10 KB, but the scanner relies on their validity: it
+  // tells the end of a statement from a line break after a bracket that error recovery left open by `_newline`, and reads
+  // past a run of comments, once for each of them, where `_indent` or `_dedent` is valid.
+  mergeableExternals: () => [
+    sym('string_start'),
+    sym('_open_paren'),
+    sym('_close_paren'),
+    sym('_open_bracket'),
+    sym('_close_bracket'),
+    sym('_open_brace'),
+    sym('_close_brace'),
   ],
 
   inline: ($) => [$._simple_statement, $._compound_statement, $.keyword_identifier],
@@ -156,7 +177,7 @@ module.exports = grammar({
         'from',
         field('module_name', choice($.relative_import, $.dotted_name)),
         'import',
-        choice($.wildcard_import, $._import_list, seq('(', $._import_list, ')'))
+        choice($.wildcard_import, $._import_list, seq(OPEN_PAREN, $._import_list, CLOSE_PAREN))
       ),
 
     _import_list: ($) => seq(commaSep1(field('name', choice($.dotted_name, $.aliased_import))), optional(',')),
@@ -269,7 +290,10 @@ module.exports = grammar({
     _with_statement: ($) => seq('with', $.with_clause, ':', field('body', $._suite)),
 
     with_clause: ($) =>
-      choice(seq(commaSep1($.with_item), optional(',')), seq('(', commaSep1($.with_item), optional(','), ')')),
+      choice(
+        seq(commaSep1($.with_item), optional(',')),
+        seq(OPEN_PAREN, commaSep1($.with_item), optional(','), CLOSE_PAREN)
+      ),
 
     with_item: ($) =>
       prec.dynamic(1, seq(field('value', $.expression), optional(seq('as', field('target', $.expression))))),
@@ -286,7 +310,7 @@ module.exports = grammar({
         field('body', $._suite)
       ),
 
-    parameters: ($) => seq('(', optional($._parameters), ')'),
+    parameters: ($) => seq(OPEN_PAREN, optional($._parameters), CLOSE_PAREN),
 
     lambda_parameters: ($) => $._parameters,
 
@@ -305,7 +329,7 @@ module.exports = grammar({
     class_definition: ($) =>
       seq('class', $._definition_name, field('superclasses', optional($.argument_list)), ':', field('body', $._suite)),
 
-    type_parameters: ($) => seq('[', commaSep1($.type_parameter), optional(','), ']'),
+    type_parameters: ($) => seq(OPEN_BRACKET, commaSep1($.type_parameter), optional(','), CLOSE_BRACKET),
 
     type_parameter: ($) =>
       seq(
@@ -317,7 +341,7 @@ module.exports = grammar({
 
     _type_or_unpacking: ($) => choice($.type, $.list_splat),
 
-    argument_list: ($) => seq('(', optional(seq(commaSep1($._argument), optional(','))), ')'),
+    argument_list: ($) => seq(OPEN_PAREN, optional(seq(commaSep1($._argument), optional(','))), CLOSE_PAREN),
 
     _argument: ($) => choice($.expression, $.list_splat, $.dictionary_splat, $.keyword_argument),
 
@@ -365,15 +389,15 @@ module.exports = grammar({
 
     union_pattern: ($) => prec.right(seq($._simple_pattern, repeat1(prec.left(seq('|', $._simple_pattern))))),
 
-    list_pattern: ($) => seq('[', optional($._case_patterns), ']'),
+    list_pattern: ($) => seq(OPEN_BRACKET, optional($._case_patterns), CLOSE_BRACKET),
 
     _case_patterns: ($) => seq(commaSep1($.case_pattern), optional(',')),
 
-    parenthesized_pattern: ($) => seq('(', $.case_pattern, ')'),
+    parenthesized_pattern: ($) => seq(OPEN_PAREN, $.case_pattern, CLOSE_PAREN),
 
-    tuple_pattern: ($) => seq('(', optional(seq($.case_pattern, ',', optional($._case_patterns))), ')'),
+    tuple_pattern: ($) => seq(OPEN_PAREN, optional(seq($.case_pattern, ',', optional($._case_patterns))), CLOSE_PAREN),
 
-    dict_pattern: ($) => seq('{', optional($._dict_pattern_items), '}'),
+    dict_pattern: ($) => seq(OPEN_BRACE, optional($._dict_pattern_items), CLOSE_BRACE),
 
     _dict_pattern_items: ($) => seq(commaSep1(choice($._key_value_pattern, $.splat_pattern)), optional(',')),
 
@@ -384,7 +408,12 @@ module.exports = grammar({
     splat_pattern: ($) => prec(1, seq(choice('*', '**'), choice($.identifier, '_'))),
 
     class_pattern: ($) =>
-      seq($.dotted_name, '(', optional(seq(commaSep1(choice($.case_pattern, $.keyword_pattern)), optional(','))), ')'),
+      seq(
+        $.dotted_name,
+        OPEN_PAREN,
+        optional(seq(commaSep1(choice($.case_pattern, $.keyword_pattern)), optional(','))),
+        CLOSE_PAREN
+      ),
 
     complex_pattern: ($) => prec(1, seq($._real_number, choice('+', '-'), choice($.integer, $.float))),
 
@@ -564,7 +593,8 @@ module.exports = grammar({
     attribute: ($) =>
       prec(PREC.call, seq(field('object', $.primary_expression), '.', field('attribute', $.identifier))),
 
-    subscript: ($) => prec(PREC.call, seq(field('value', $.primary_expression), '[', $._subscripts, ']')),
+    subscript: ($) =>
+      prec(PREC.call, seq(field('value', $.primary_expression), OPEN_BRACKET, $._subscripts, CLOSE_BRACKET)),
 
     _subscripts: ($) => seq(commaSep1(field('subscript', choice($.expression, $.list_splat, $.slice))), optional(',')),
 
@@ -595,31 +625,33 @@ module.exports = grammar({
     keyword_argument: ($) =>
       seq(field('name', choice($.identifier, $.keyword_identifier)), '=', field('value', $.expression)),
 
-    list: ($) => seq('[', optional($._collection_elements), ']'),
+    list: ($) => seq(OPEN_BRACKET, optional($._collection_elements), CLOSE_BRACKET),
 
-    set: ($) => seq('{', $._collection_elements, '}'),
+    set: ($) => seq(OPEN_BRACE, $._collection_elements, CLOSE_BRACE),
 
-    tuple: ($) => seq('(', optional($._star_list), ')'),
+    tuple: ($) => seq(OPEN_PAREN, optional($._star_list), CLOSE_PAREN),
 
-    dictionary: ($) => seq('{', optional(seq(commaSep1(choice($.pair, $.dictionary_splat)), optional(','))), '}'),
+    dictionary: ($) =>
+      seq(OPEN_BRACE, optional(seq(commaSep1(choice($.pair, $.dictionary_splat)), optional(','))), CLOSE_BRACE),
 
     pair: ($) => seq(field('key', $.expression), ':', field('value', $.expression)),
 
     list_comprehension: ($) =>
-      seq('[', field('body', choice($.expression, $.list_splat)), $._comprehension_clauses, ']'),
+      seq(OPEN_BRACKET, field('body', choice($.expression, $.list_splat)), $._comprehension_clauses, CLOSE_BRACKET),
 
     dictionary_comprehension: ($) =>
-      seq('{', field('body', choice($.pair, $.dictionary_splat)), $._comprehension_clauses, '}'),
+      seq(OPEN_BRACE, field('body', choice($.pair, $.dictionary_splat)), $._comprehension_clauses, CLOSE_BRACE),
 
     set_comprehension: ($) =>
-      seq('{', field('body', choice($.expression, $.list_splat)), $._comprehension_clauses, '}'),
+      seq(OPEN_BRACE, field('body', choice($.expression, $.list_splat)), $._comprehension_clauses, CLOSE_BRACE),
 
     generator_expression: ($) =>
-      seq('(', field('body', choice($.expression, $.list_splat)), $._comprehension_clauses, ')'),
+      seq(OPEN_PAREN, field('body', choice($.expression, $.list_splat)), $._comprehension_clauses, CLOSE_PAREN),
 
     _comprehension_clauses: ($) => seq($.for_in_clause, repeat(choice($.for_in_clause, $.if_clause))),
 
-    parenthesized_expression: ($) => prec(PREC.parenthesized_expression, seq('(', choice($.expression, $.yield), ')')),
+    parenthesized_expression: ($) =>
+      prec(PREC.parenthesized_expression, seq(OPEN_PAREN, choice($.expression, $.yield), CLOSE_PAREN)),
 
     _collection_elements: ($) => seq(commaSep1(choice($.expression, $.list_splat)), optional(',')),
 
@@ -642,12 +674,12 @@ module.exports = grammar({
 
     interpolation: ($) =>
       seq(
-        '{',
+        OPEN_BRACE,
         field('expression', $._f_expression),
         optional('='),
         optional(field('type_conversion', $.type_conversion)),
         optional(field('format_specifier', $.format_specifier)),
-        '}'
+        CLOSE_BRACE
       ),
 
     _f_expression: ($) => choice($._expressions, $.yield),
