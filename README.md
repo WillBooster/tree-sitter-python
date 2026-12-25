@@ -73,7 +73,7 @@ parser.setLanguage(await Language.load(python));
 
 The package also ships the node types in `src/node-types.json`.
 
-Qualified generic bases use `member_type` inside `generic_type`. Generic bases in annotations also recognize the soft keywords `match` and `lazy`, while ordinary value subscripts retain their expression trees. Plain qualified generic arguments also expose `member_type` inside their `type` operand. Structured unpacked annotations and unpacked generic arguments use a `type` child inside `splat_type`. Expression-valued starred parameter annotations, such as `*args: *factory()`, keep a direct expression child instead. Ordinary value unpacks keep their expression tree.
+As in CPython's `ast` module, an annotation is an ordinary expression: `list[int] | None` is a `binary_operator` whose left operand is a `subscript`. A `type` node wraps the expression, so that annotations can be told from values. The exception is an unpacked annotation: in `*args: *Ts`, the `type` field of the parameter is a `list_splat`.
 
 In Rust, depend on the [crate](https://crates.io/crates/willbooster-tree-sitter-python) and on
 [willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter) 52.0.2:

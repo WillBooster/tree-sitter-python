@@ -717,11 +717,9 @@ tail_leaves: List[Leaf] = []
     (assignment
       (identifier)
       (type
-        (generic_type
+        (subscript
           (identifier)
-          (type_parameter
-            (type
-              (identifier)))))
+          (identifier)))
       (list))))
 
 ================================================================================
@@ -1179,6 +1177,7 @@ Type expressions
 
 a: A[T] | B
 y: type[int] = int
+z: Table[Start:Stop]
 
 --------------------------------------------------------------------------------
 
@@ -1187,25 +1186,28 @@ y: type[int] = int
     (assignment
       (identifier)
       (type
-        (union_type
-          (type
-            (generic_type
-              (identifier)
-              (type_parameter
-                (type
-                  (identifier)))))
-          (type
-            (identifier))))))
+        (binary_operator
+          (subscript
+            (identifier)
+            (identifier))
+          (identifier)))))
   (expression_statement
     (assignment
       (identifier)
       (type
-        (generic_type
+        (subscript
           (identifier)
-          (type_parameter
-            (type
-              (identifier)))))
-      (identifier))))
+          (identifier)))
+      (identifier)))
+  (expression_statement
+    (assignment
+      (identifier)
+      (type
+        (subscript
+          (identifier)
+          (slice
+            (identifier)
+            (identifier)))))))
 
 ================================================================================
 Unpacking expression lists and subscripts
@@ -1323,15 +1325,11 @@ x: tuple[*tuple[int]]
       (typed_parameter
         (list_splat_pattern
           (identifier))
-        (splat_type
-          (type
-            (generic_type
-              (identifier)
-              (type_parameter
-                (type
-                  (identifier))
-                (type
-                  (ellipsis))))))))
+        (list_splat
+          (subscript
+            (identifier)
+            (identifier)
+            (ellipsis)))))
     (block
       (pass_statement)))
   (function_definition
@@ -1340,39 +1338,30 @@ x: tuple[*tuple[int]]
       (typed_parameter
         (list_splat_pattern
           (identifier))
-        (splat_type
-          (type
-            (identifier)))))
+        (list_splat
+          (identifier))))
     (block
       (pass_statement)))
   (type_alias_statement
+    (identifier)
+    (type_parameters
+      (type_parameter
+        (identifier)))
     (type
-      (generic_type
+      (subscript
         (identifier)
-        (type_parameter
-          (splat_type
-            (identifier)))))
-    (type
-      (generic_type
-        (identifier)
-        (type_parameter
-          (splat_type
-            (type
-              (identifier)))))))
+        (list_splat
+          (identifier)))))
   (expression_statement
     (assignment
       (identifier)
       (type
-        (generic_type
+        (subscript
           (identifier)
-          (type_parameter
-            (splat_type
-              (type
-                (generic_type
-                  (identifier)
-                  (type_parameter
-                    (type
-                      (identifier))))))))))))
+          (list_splat
+            (subscript
+              (identifier)
+              (identifier))))))))
 
 ================================================================================
 Expression operands in argument and subscript unpacking
@@ -1667,13 +1656,10 @@ type(_).foo = bar
       (typed_parameter
         (list_splat_pattern
           (identifier))
-        (splat_type
-          (type
-            (tuple
-              (type
-                (identifier))
-              (type
-                (identifier)))))))
+        (list_splat
+          (tuple
+            (identifier)
+            (identifier)))))
     (block
       (pass_statement)))
   (function_definition
@@ -1683,20 +1669,18 @@ type(_).foo = bar
         (dictionary_splat_pattern
           (identifier))
         (type
-          (generic_type
+          (subscript
             (identifier)
-            (type_parameter
-              (splat_type
-                (type
-                  (identifier))))))))
+            (list_splat
+              (identifier))))))
     (block
       (pass_statement)))
   (class_definition
     (identifier)
-    (type_parameter
-      (splat_type
+    (type_parameters
+      (type_parameter
         (identifier))
-      (splat_type
+      (type_parameter
         (identifier)))
     (block
       (pass_statement)))
@@ -1704,37 +1688,31 @@ type(_).foo = bar
     (assignment
       (identifier)
       (type
-        (generic_type
+        (subscript
           (identifier)
-          (type_parameter
-            (splat_type
-              (type
-                (conditional_expression
-                  (identifier)
-                  (identifier)
-                  (identifier)))))))))
+          (list_splat
+            (conditional_expression
+              (identifier)
+              (identifier)
+              (identifier)))))))
   (expression_statement
     (assignment
       (identifier)
       (type
-        (generic_type
+        (subscript
           (identifier)
-          (type_parameter
-            (splat_type
-              (type
-                (not_operator
-                  (identifier)))))))))
+          (list_splat
+            (not_operator
+              (identifier)))))))
   (expression_statement
     (assignment
       (identifier)
       (type
-        (generic_type
+        (subscript
           (identifier)
-          (type_parameter
-            (splat_type
-              (type
-                (lambda
-                  (identifier)))))))))
+          (list_splat
+            (lambda
+              (identifier)))))))
   (expression_statement
     (assignment
       (attribute
