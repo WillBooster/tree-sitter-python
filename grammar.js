@@ -509,7 +509,7 @@ module.exports = grammar({
 
     dotted_name: ($) => prec(1, sep1($.identifier, '.')),
 
-    case_pattern: ($) => prec(1, choice(alias($._as_pattern, $.as_pattern), $.keyword_pattern, $._simple_pattern)),
+    case_pattern: ($) => prec(1, choice(alias($._as_pattern, $.as_pattern), $._simple_pattern)),
 
     _simple_pattern: ($) =>
       prec(
@@ -546,11 +546,12 @@ module.exports = grammar({
 
     _key_value_pattern: ($) => seq(field('key', $._simple_pattern), ':', field('value', $.case_pattern)),
 
-    keyword_pattern: ($) => seq($.identifier, '=', $._simple_pattern),
+    keyword_pattern: ($) => seq(field('name', $.identifier), '=', field('value', $.case_pattern)),
 
     splat_pattern: ($) => prec(1, seq(choice('*', '**'), choice($.identifier, '_'))),
 
-    class_pattern: ($) => seq($.dotted_name, '(', optional(seq(commaSep1($.case_pattern), optional(','))), ')'),
+    class_pattern: ($) =>
+      seq($.dotted_name, '(', optional(seq(commaSep1(choice($.case_pattern, $.keyword_pattern)), optional(','))), ')'),
 
     complex_pattern: ($) =>
       prec(
