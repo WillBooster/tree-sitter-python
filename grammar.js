@@ -11,9 +11,9 @@ const { grammar, seq, choice, repeat, repeat1, optional, token, prec, alias, fie
   /** @type {typeof globalThis & import('@willbooster/web-tree-sitter/dsl').DSL} */ (globalThis);
 
 const PREC = {
+  named: -3,
   // this resolves a conflict between the usage of ':' in a lambda vs in a
   // typed parameter. In the case of a lambda, we don't allow typed parameters.
-  named: -3,
   lambda: -2,
   typed_parameter: -1,
   conditional: -1,
