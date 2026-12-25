@@ -18,5 +18,8 @@ Line continuation at the end of input in an unclosed string
 --------------------------------------------------------------------------------
 
 (module
-  (ERROR
-    (string_start)))
+  (expression_statement
+    (string
+      (string_start)
+      (string_content)
+      (MISSING string_end))))
