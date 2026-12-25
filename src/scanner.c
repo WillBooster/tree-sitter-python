@@ -103,6 +103,11 @@ bool tree_sitter_python_external_scanner_scan(void *payload, TSLexer *lexer, con
     Scanner *scanner = (Scanner *)payload;
 
     bool error_recovery_mode = valid_symbols[STRING_CONTENT] && valid_symbols[INDENT];
+    // Merged parse states accept these tokens inside brackets too, where line ends and indentation have no meaning.
+    bool accepts_layout = error_recovery_mode || scanner->bracket_depth == 0;
+    bool accepts_newline = accepts_layout && valid_symbols[NEWLINE];
+    bool accepts_indent = accepts_layout && valid_symbols[INDENT];
+    bool accepts_dedent = accepts_layout && valid_symbols[DEDENT];
 
     if (valid_symbols[FORMAT_SPECIFIER_CONTENT] && !error_recovery_mode) {
         bool multiline = scanner->delimiters.size > 0 && is_triple(*array_back(&scanner->delimiters));
@@ -117,7 +122,7 @@ bool tree_sitter_python_external_scanner_scan(void *payload, TSLexer *lexer, con
     while (scanner->pending_dedents > 0) {
         scanner->pending_dedents--;
         array_pop(&scanner->indents);
-        if (valid_symbols[DEDENT]) {
+        if (accepts_dedent) {
             lexer->mark_end(lexer);
             lexer->result_symbol = DEDENT;
             return true;
@@ -244,10 +249,10 @@ bool tree_sitter_python_external_scanner_scan(void *payload, TSLexer *lexer, con
         }
     }
 
-    bool at_line_start = scanner->bracket_depth == 0 && !scanner->comment_only && !valid_symbols[NEWLINE] && !valid_symbols[INDENT] &&
-                         !valid_symbols[DEDENT] && (lexer->lookahead == '\n' || lexer->lookahead == '\r') &&
+    bool at_line_start = scanner->bracket_depth == 0 && !scanner->comment_only && !accepts_newline && !accepts_indent &&
+                         !accepts_dedent && (lexer->lookahead == '\n' || lexer->lookahead == '\r') &&
                          is_physical_line_start(scanner, lexer, 0);
-    if (valid_symbols[LINE_BREAK] && !valid_symbols[NEWLINE] && !valid_symbols[INDENT] && !valid_symbols[DEDENT] &&
+    if (valid_symbols[LINE_BREAK] && !accepts_newline && !accepts_indent && !accepts_dedent &&
         !valid_symbols[STRING_CONTENT] && (scanner->bracket_depth > 0 || scanner->comment_only || (at_line_start && scanner->indents.size == 1)) &&
         scan_ignored_line_breaks(scanner, lexer)) {
         return true;
@@ -265,7 +270,7 @@ bool tree_sitter_python_external_scanner_scan(void *payload, TSLexer *lexer, con
     int32_t first_comment_indent_length = -1;
     for (;;) {
         if (lexer->lookahead == '\n' || lexer->lookahead == '\r') {
-            if (!consumed_newline && !found_line_continuation && !ignore_newline && !valid_symbols[NEWLINE]) {
+            if (!consumed_newline && !found_line_continuation && !ignore_newline && !accepts_newline) {
                 ignore_newline |= is_physical_line_start(scanner, lexer, leading_columns);
             }
             found_end_of_line = true;
@@ -288,7 +293,7 @@ bool tree_sitter_python_external_scanner_scan(void *payload, TSLexer *lexer, con
             if (!consumed_newline && !found_line_continuation) leading_columns++;
             skip(lexer);
         } else if (lexer->lookahead == '#' && scanner->bracket_depth == 0 && !consumed_newline && !found_line_continuation &&
-                   !valid_symbols[NEWLINE] && valid_symbols[COMMENT] && is_physical_line_start(scanner, lexer, leading_columns)) {
+                   !accepts_newline && valid_symbols[COMMENT] && is_physical_line_start(scanner, lexer, leading_columns)) {
             while (lexer->lookahead && lexer->lookahead != '\n' && lexer->lookahead != '\r') {
                 advance(lexer);
             }
@@ -296,8 +301,8 @@ bool tree_sitter_python_external_scanner_scan(void *payload, TSLexer *lexer, con
             lexer->result_symbol = COMMENT;
             scanner->comment_only = true;
             return true;
-        } else if (lexer->lookahead == '#' && (valid_symbols[INDENT] || valid_symbols[DEDENT] ||
-                                               valid_symbols[NEWLINE] || valid_symbols[EXCEPT])) {
+        } else if (lexer->lookahead == '#' && (accepts_indent || accepts_dedent ||
+                                               accepts_newline || valid_symbols[EXCEPT])) {
             if (!found_end_of_line) {
                 if (found_line_continuation) {
                     break;
@@ -349,7 +354,7 @@ bool tree_sitter_python_external_scanner_scan(void *payload, TSLexer *lexer, con
         if (scanner->indents.size > 0) {
             uint16_t current_indent_length = *array_back(&scanner->indents);
 
-            if (valid_symbols[INDENT] && !error_recovery_mode && indent_length > current_indent_length) {
+            if (accepts_indent && !error_recovery_mode && indent_length > current_indent_length) {
                 array_push(&scanner->indents, indent_length);
                 scanner->comment_only = false;
                 scanner->line_break_ready = consumed_newline;
@@ -357,7 +362,7 @@ bool tree_sitter_python_external_scanner_scan(void *payload, TSLexer *lexer, con
                 return true;
             }
 
-            if (valid_symbols[DEDENT] && !error_recovery_mode && indent_length < current_indent_length && !scanner->inside_interpolated_string &&
+            if (accepts_dedent && !error_recovery_mode && indent_length < current_indent_length && !scanner->inside_interpolated_string &&
 
                 // Wait to create a dedent token until we've consumed any
                 // comments
@@ -373,11 +378,12 @@ bool tree_sitter_python_external_scanner_scan(void *payload, TSLexer *lexer, con
             }
         }
 
-        if (valid_symbols[NEWLINE] && (!error_recovery_mode || consumed_newline)) {
+        if (accepts_newline && (!error_recovery_mode || consumed_newline)) {
             scanner->comment_only = false;
             if (first_comment_indent_length < (int32_t)*array_back(&scanner->indents)) {
                 scanner->pending_dedents = count_dedents(scanner, dedent_indent);
             }
+            scanner->bracket_depth = 0;
             scanner->line_break_ready = consumed_newline;
             lexer->result_symbol = NEWLINE;
             return true;
