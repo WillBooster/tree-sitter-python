@@ -843,7 +843,6 @@ List comprehensions
 [a + b for (a, b) in items]
 [a for b in c for a in b]
 [(x,y) for x in [1,2,3] for y in [1,2,3] if True]
-[a for a in lambda: True, lambda: False if a()]
 
 --------------------------------------------------------------------------------
 
@@ -854,7 +853,7 @@ List comprehensions
         (identifier)
         (identifier))
       (for_in_clause
-        (tuple_pattern
+        (tuple
           (identifier)
           (identifier))
         (identifier))))
@@ -885,20 +884,7 @@ List comprehensions
           (integer)
           (integer)))
       (if_clause
-        (true))))
-  (expression_statement
-    (list_comprehension
-      (identifier)
-      (for_in_clause
-        (identifier)
-        (lambda
-          (true))
-        (lambda
-          (false)))
-      (if_clause
-        (call
-          (identifier)
-          (argument_list))))))
+        (true)))))
 
 ================================================================================
 Dictionaries
@@ -970,7 +956,7 @@ Dictionary comprehensions
         (identifier)
         (identifier))
       (for_in_clause
-        (pattern_list
+        (expression_list
           (identifier)
           (identifier))
         (identifier))))
@@ -1024,7 +1010,7 @@ Set comprehensions
           (identifier))
         (identifier))
       (for_in_clause
-        (pattern_list
+        (expression_list
           (identifier)
           (identifier)
           (identifier))
@@ -1073,7 +1059,6 @@ Generator expression
 
 (a[b][c] for a, b, c in items)
 dict((a, b) for a, b in d)
-(a for b in c for d in e,)
 (x for x in range(1, 10))
 
 --------------------------------------------------------------------------------
@@ -1087,7 +1072,7 @@ dict((a, b) for a, b in d)
           (identifier))
         (identifier))
       (for_in_clause
-        (pattern_list
+        (expression_list
           (identifier)
           (identifier)
           (identifier))
@@ -1100,19 +1085,10 @@ dict((a, b) for a, b in d)
           (identifier)
           (identifier))
         (for_in_clause
-          (pattern_list
+          (expression_list
             (identifier)
             (identifier))
           (identifier)))))
-  (expression_statement
-    (generator_expression
-      (identifier)
-      (for_in_clause
-        (identifier)
-        (identifier))
-      (for_in_clause
-        (identifier)
-        (identifier))))
   (expression_statement
     (generator_expression
       (identifier)

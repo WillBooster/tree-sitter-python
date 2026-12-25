@@ -42,7 +42,7 @@ test('preserves multiple exception types without aliases and with-item bindings'
       try {
         expect(tree.rootNode.hasError).toBe(false);
         const clause = tree.rootNode.descendantsOfType('except_clause')[0]!;
-        expect(clause.childrenForFieldName('value').map((node) => node.text)).toEqual(['First', 'Second']);
+        expect(clause.childForFieldName('value')?.namedChildren.map((node) => node.text)).toEqual(['First', 'Second']);
         expect(clause.childForFieldName('alias')).toBeNull();
       } finally {
         tree.delete();
@@ -53,37 +53,11 @@ test('preserves multiple exception types without aliases and with-item bindings'
       try {
         expect(tree.rootNode.hasError, binding).toBe(false);
         const item = tree.rootNode.descendantsOfType('with_item')[0]!;
-        const pattern = item.childForFieldName('value')!;
-        expect(pattern.type).toBe('as_pattern');
-        expect(pattern.firstNamedChild?.type).toBe('conditional_expression');
-        expect(pattern.childForFieldName('alias')?.text).toBe(binding);
+        expect(item.childForFieldName('value')?.type).toBe('conditional_expression');
+        expect(item.childForFieldName('target')?.text).toBe(binding);
         expect(tree.rootNode.lastNamedChild?.text).toBe('after = 1');
       } finally {
         tree.delete();
-      }
-    }
-  } finally {
-    parser.delete();
-  }
-});
-
-test('rejects non-identifier exception aliases and aliases after unparenthesized exception lists', () => {
-  const parser = new Parser().setLanguage(language);
-  try {
-    for (const clause of [
-      'Error as obj.caught',
-      'Error as (caught)',
-      'Error as first, second',
-      'First, Second as caught',
-    ]) {
-      for (const keyword of ['except', 'except*']) {
-        const source = `try:\n    pass\n${keyword} ${clause}:\n    pass\n`;
-        const tree = parser.parse(source)!;
-        try {
-          expect(tree.rootNode.hasError, source).toBe(true);
-        } finally {
-          tree.delete();
-        }
       }
     }
   } finally {

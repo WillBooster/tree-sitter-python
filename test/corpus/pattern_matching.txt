@@ -399,7 +399,7 @@ def foo(**match): pass
       (integer)))
   (expression_statement
     (assignment
-      (pattern_list
+      (expression_list
         (identifier)
         (identifier))
       (expression_list
@@ -413,7 +413,7 @@ def foo(**match): pass
       (identifier)))
   (expression_statement
     (assignment
-      (pattern_list
+      (expression_list
         (identifier)
         (identifier))
       (expression_list
@@ -424,8 +424,8 @@ def foo(**match): pass
           (string_end)))))
   (expression_statement
     (assignment
-      (pattern_list
-        (list_splat_pattern
+      (expression_list
+        (list_splat
           (identifier))
         (identifier))
       (list
@@ -696,7 +696,8 @@ match x,:
 
 (module
   (match_statement
-    (identifier)
+    (expression_list
+      (identifier))
     (block
       (case_clause
         (case_pattern
@@ -720,8 +721,9 @@ match ..., ...:
 
 (module
   (match_statement
-    (ellipsis)
-    (ellipsis)
+    (expression_list
+      (ellipsis)
+      (ellipsis))
     (block
       (case_clause
         (case_pattern
@@ -1589,17 +1591,9 @@ match *a,:
 
 (module
   (match_statement
-    (list_splat
-      (identifier))
-    (identifier)
-    (block
-      (case_clause
-        (case_pattern)
-        (block
-          (pass_statement)))))
-  (match_statement
-    (identifier)
-    (list_splat
+    (expression_list
+      (list_splat
+        (identifier))
       (identifier))
     (block
       (case_clause
@@ -1607,8 +1601,19 @@ match *a,:
         (block
           (pass_statement)))))
   (match_statement
-    (list_splat
-      (identifier))
+    (expression_list
+      (identifier)
+      (list_splat
+        (identifier)))
+    (block
+      (case_clause
+        (case_pattern)
+        (block
+          (pass_statement)))))
+  (match_statement
+    (expression_list
+      (list_splat
+        (identifier)))
     (block
       (case_clause
         (case_pattern)
