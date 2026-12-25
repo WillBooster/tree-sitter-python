@@ -44,7 +44,7 @@ module.exports = grammar({
   extras: ($) => [$.comment, /[ \t\f\uFEFF\u2060\u200B]/, sym('line_continuation'), sym('_line_break')],
 
   conflicts: ($) => [
-    [$.with_item, $.tuple],
+    [$.with_item, $._star_list],
     [$.match_statement, $.primary_expression],
   ],
 
@@ -73,14 +73,7 @@ module.exports = grammar({
     sym('line_continuation'),
   ],
 
-  inline: ($) => [
-    $._simple_statement,
-    $._compound_statement,
-    $._suite,
-    $._expressions,
-    $.keyword_identifier,
-    $._type_parameter_name,
-  ],
+  inline: ($) => [$._simple_statement, $._compound_statement, $.keyword_identifier],
 
   reserved: {
     global: () => [
@@ -227,18 +220,12 @@ module.exports = grammar({
       choice(seq(sym('_indent'), repeat(field('alternative', $.case_clause)), sym('_dedent')), sym('_newline')),
 
     case_clause: ($) =>
-      seq(
-        'case',
-        commaSep1($.case_pattern),
-        optional(','),
-        optional(field('guard', $.if_clause)),
-        ':',
-        field('consequence', $._suite)
-      ),
+      seq('case', $._case_patterns, optional(field('guard', $.if_clause)), ':', field('consequence', $._suite)),
 
-    for_statement: ($) =>
+    for_statement: ($) => seq(optional('async'), $._for_statement),
+
+    _for_statement: ($) =>
       seq(
-        optional('async'),
         'for',
         field('left', $._targets),
         'in',
@@ -267,23 +254,19 @@ module.exports = grammar({
         optional($.finally_clause)
       ),
 
-    except_clause: ($) =>
+    except_clause: ($) => seq('except', optional(token(prec(1, '*'))), optional($._except_match), ':', $._suite),
+
+    _except_match: ($) =>
       seq(
-        'except',
-        optional(token(prec(1, '*'))),
-        optional(
-          seq(
-            field('value', $._expressions),
-            optional(seq('as', field('alias', choice($.identifier, $.keyword_identifier))))
-          )
-        ),
-        ':',
-        $._suite
+        field('value', $._expressions),
+        optional(seq('as', field('alias', choice($.identifier, $.keyword_identifier))))
       ),
 
     finally_clause: ($) => seq('finally', ':', $._suite),
 
-    with_statement: ($) => seq(optional('async'), 'with', $.with_clause, ':', field('body', $._suite)),
+    with_statement: ($) => seq(optional('async'), $._with_statement),
+
+    _with_statement: ($) => seq('with', $.with_clause, ':', field('body', $._suite)),
 
     with_clause: ($) =>
       choice(seq(commaSep1($.with_item), optional(',')), seq('(', commaSep1($.with_item), optional(','), ')')),
@@ -291,12 +274,12 @@ module.exports = grammar({
     with_item: ($) =>
       prec.dynamic(1, seq(field('value', $.expression), optional(seq('as', field('target', $.expression))))),
 
-    function_definition: ($) =>
+    function_definition: ($) => seq(optional('async'), $._function_definition),
+
+    _function_definition: ($) =>
       seq(
-        optional('async'),
         'def',
-        field('name', $.identifier),
-        field('type_parameters', optional($.type_parameters)),
+        $._definition_name,
         field('parameters', $.parameters),
         optional(seq('->', field('return_type', $.type))),
         ':',
@@ -315,46 +298,28 @@ module.exports = grammar({
 
     nonlocal_statement: ($) => seq('nonlocal', commaSep1($.identifier)),
 
-    type_alias_statement: ($) =>
-      seq(
-        'type',
-        field('name', $.identifier),
-        field('type_parameters', optional($.type_parameters)),
-        '=',
-        field('value', $.type)
-      ),
+    type_alias_statement: ($) => seq('type', $._definition_name, '=', field('value', $.type)),
+
+    _definition_name: ($) => seq(field('name', $.identifier), field('type_parameters', optional($.type_parameters))),
 
     class_definition: ($) =>
-      seq(
-        'class',
-        field('name', $.identifier),
-        field('type_parameters', optional($.type_parameters)),
-        field('superclasses', optional($.argument_list)),
-        ':',
-        field('body', $._suite)
-      ),
+      seq('class', $._definition_name, field('superclasses', optional($.argument_list)), ':', field('body', $._suite)),
 
     type_parameters: ($) => seq('[', commaSep1($.type_parameter), optional(','), ']'),
 
     type_parameter: ($) =>
       seq(
         optional(choice('*', '**')),
-        field('name', $._type_parameter_name),
+        field('name', choice($.identifier, $.keyword_identifier)),
         optional(seq(':', field('bound', $.type))),
         optional(seq('=', field('default', $._type_or_unpacking)))
       ),
 
     _type_or_unpacking: ($) => choice($.type, $.list_splat),
 
-    _type_parameter_name: ($) => choice($.identifier, $.keyword_identifier),
+    argument_list: ($) => seq('(', optional(seq(commaSep1($._argument), optional(','))), ')'),
 
-    argument_list: ($) =>
-      seq(
-        '(',
-        optional(commaSep1(choice($.expression, $.list_splat, $.dictionary_splat, $.keyword_argument))),
-        optional(','),
-        ')'
-      ),
+    _argument: ($) => choice($.expression, $.list_splat, $.dictionary_splat, $.keyword_argument),
 
     decorated_definition: ($) =>
       seq(repeat1($.decorator), field('definition', choice($.class_definition, $.function_definition))),
@@ -365,7 +330,9 @@ module.exports = grammar({
 
     block: ($) => seq(sym('_indent'), repeat1($._statement), sym('_dedent')),
 
-    expression_list: ($) => seq(choice($.expression, $.list_splat), ',', optional($._collection_elements)),
+    expression_list: ($) => $._star_list,
+
+    _star_list: ($) => seq(choice($.expression, $.list_splat), ',', optional($._collection_elements)),
 
     dotted_name: ($) => prec(1, sep1($.identifier, '.')),
 
@@ -386,7 +353,7 @@ module.exports = grammar({
           $.true,
           $.false,
           $.none,
-          seq(optional(choice('-', '+')), choice($.integer, $.float)),
+          $._real_number,
           $.complex_pattern,
           $.dotted_name,
           '_'
@@ -397,12 +364,15 @@ module.exports = grammar({
 
     union_pattern: ($) => prec.right(seq($._simple_pattern, repeat1(prec.left(seq('|', $._simple_pattern))))),
 
-    list_pattern: ($) => seq('[', optional(seq(commaSep1($.case_pattern), optional(','))), ']'),
+    list_pattern: ($) => seq('[', optional($._case_patterns), ']'),
 
-    tuple_pattern: ($) => seq('(', optional(seq(commaSep1($.case_pattern), optional(','))), ')'),
+    _case_patterns: ($) => seq(commaSep1($.case_pattern), optional(',')),
 
-    dict_pattern: ($) =>
-      seq('{', optional(seq(commaSep1(choice($._key_value_pattern, $.splat_pattern)), optional(','))), '}'),
+    tuple_pattern: ($) => seq('(', optional($._case_patterns), ')'),
+
+    dict_pattern: ($) => seq('{', optional($._dict_pattern_items), '}'),
+
+    _dict_pattern_items: ($) => seq(commaSep1(choice($._key_value_pattern, $.splat_pattern)), optional(',')),
 
     _key_value_pattern: ($) => seq(field('key', $._simple_pattern), ':', field('value', $.case_pattern)),
 
@@ -413,11 +383,9 @@ module.exports = grammar({
     class_pattern: ($) =>
       seq($.dotted_name, '(', optional(seq(commaSep1(choice($.case_pattern, $.keyword_pattern)), optional(','))), ')'),
 
-    complex_pattern: ($) =>
-      prec(
-        1,
-        seq(optional(choice('-', '+')), choice($.integer, $.float), choice('+', '-'), choice($.integer, $.float))
-      ),
+    complex_pattern: ($) => prec(1, seq($._real_number, choice('+', '-'), choice($.integer, $.float))),
+
+    _real_number: ($) => seq(optional(choice('-', '+')), choice($.integer, $.float)),
 
     _parameters: ($) => seq(commaSep1($.parameter), optional(',')),
 
@@ -593,17 +561,9 @@ module.exports = grammar({
     attribute: ($) =>
       prec(PREC.call, seq(field('object', $.primary_expression), '.', field('attribute', $.identifier))),
 
-    subscript: ($) =>
-      prec(
-        PREC.call,
-        seq(
-          field('value', $.primary_expression),
-          '[',
-          commaSep1(field('subscript', choice($.expression, $.list_splat, $.slice))),
-          optional(','),
-          ']'
-        )
-      ),
+    subscript: ($) => prec(PREC.call, seq(field('value', $.primary_expression), '[', $._subscripts, ']')),
+
+    _subscripts: ($) => seq(commaSep1(field('subscript', choice($.expression, $.list_splat, $.slice))), optional(',')),
 
     slice: ($) => seq(optional($.expression), ':', optional($.expression), optional(seq(':', optional($.expression)))),
 
@@ -636,10 +596,9 @@ module.exports = grammar({
 
     set: ($) => seq('{', $._collection_elements, '}'),
 
-    tuple: ($) =>
-      seq('(', optional(seq(choice($.expression, $.list_splat), ',', optional($._collection_elements))), ')'),
+    tuple: ($) => seq('(', optional($._star_list), ')'),
 
-    dictionary: ($) => seq('{', optional(commaSep1(choice($.pair, $.dictionary_splat))), optional(','), '}'),
+    dictionary: ($) => seq('{', optional(seq(commaSep1(choice($.pair, $.dictionary_splat)), optional(','))), '}'),
 
     pair: ($) => seq(field('key', $.expression), ':', field('value', $.expression)),
 
