@@ -11,6 +11,7 @@ const { grammar, seq, choice, repeat, repeat1, optional, token, prec, alias, fie
   /** @type {typeof globalThis & import('@willbooster/web-tree-sitter/dsl').DSL} */ (globalThis);
 
 const PREC = {
+  named: -3,
   // this resolves a conflict between the usage of ':' in a lambda vs in a
   // typed parameter. In the case of a lambda, we don't allow typed parameters.
   lambda: -2,
@@ -73,7 +74,6 @@ module.exports = grammar({
   ],
 
   inline: ($) => [
-    $._expression_without_named_expression,
     $._simple_statement,
     $._compound_statement,
     $._suite,
@@ -134,7 +134,6 @@ module.exports = grammar({
 
     _simple_statement: ($) =>
       choice(
-        $.future_import_statement,
         $.import_statement,
         $.lazy_import_statement,
         $.import_from_statement,
@@ -159,9 +158,6 @@ module.exports = grammar({
 
     relative_import: ($) => seq($.import_prefix, optional($.dotted_name)),
 
-    future_import_statement: ($) =>
-      seq('from', '__future__', 'import', choice($._import_list, seq('(', $._import_list, ')'))),
-
     import_from_statement: ($) =>
       seq(
         'from',
@@ -180,7 +176,8 @@ module.exports = grammar({
 
     expression_statement: ($) => choice($._expressions, $.assignment, $.augmented_assignment, $.yield),
 
-    named_expression: ($) => seq(field('name', $._named_expression_lhs), ':=', field('value', $.expression)),
+    named_expression: ($) =>
+      prec(PREC.named, seq(field('name', $._named_expression_lhs), ':=', field('value', $.expression))),
 
     _named_expression_lhs: ($) => choice($.identifier, $.keyword_identifier),
 
@@ -190,7 +187,7 @@ module.exports = grammar({
 
     _expressions: ($) => choice($.expression, $.expression_list),
 
-    raise_statement: ($) => seq('raise', optional($._expressions), optional(seq('from', field('cause', $.expression)))),
+    raise_statement: ($) => seq('raise', optional($.expression), optional(seq('from', field('cause', $.expression)))),
 
     pass_statement: () => prec.left('pass'),
     break_statement: () => prec.left('break'),
@@ -223,15 +220,8 @@ module.exports = grammar({
 
     else_clause: ($) => seq('else', ':', field('body', $._suite)),
 
-    match_statement: ($) => {
-      const subject = field('subject', choice($.expression, $.list_splat));
-      return seq(
-        'match',
-        choice(field('subject', $.expression), seq(subject, ',', optional(seq(commaSep1(subject), optional(','))))),
-        ':',
-        field('body', alias($._match_block, $.block))
-      );
-    },
+    match_statement: ($) =>
+      seq('match', field('subject', $._expressions), ':', field('body', alias($._match_block, $.block))),
 
     _match_block: ($) =>
       choice(seq(sym('_indent'), repeat(field('alternative', $.case_clause)), sym('_dedent')), sym('_newline')),
@@ -272,7 +262,9 @@ module.exports = grammar({
         'try',
         ':',
         field('body', $._suite),
-        choice(seq(repeat1($.except_clause), optional($.else_clause), optional($.finally_clause)), $.finally_clause)
+        repeat($.except_clause),
+        optional($.else_clause),
+        optional($.finally_clause)
       ),
 
     except_clause: ($) =>
@@ -280,12 +272,9 @@ module.exports = grammar({
         'except',
         optional(token(prec(1, '*'))),
         optional(
-          choice(
-            seq(
-              field('value', $.expression),
-              optional(seq('as', field('alias', choice($.identifier, $.keyword_identifier))))
-            ),
-            commaSep1(field('value', $.expression))
+          seq(
+            field('value', $._expressions),
+            optional(seq('as', field('alias', choice($.identifier, $.keyword_identifier))))
           )
         ),
         ':',
@@ -299,7 +288,8 @@ module.exports = grammar({
     with_clause: ($) =>
       choice(seq(commaSep1($.with_item), optional(',')), seq('(', commaSep1($.with_item), optional(','), ')')),
 
-    with_item: ($) => prec.dynamic(1, field('value', choice($.expression, $.as_pattern))),
+    with_item: ($) =>
+      prec.dynamic(1, seq(field('value', $.expression), optional(seq('as', field('target', $.expression))))),
 
     function_definition: ($) =>
       seq(
@@ -317,9 +307,9 @@ module.exports = grammar({
 
     lambda_parameters: ($) => $._parameters,
 
-    list_splat: ($) => seq('*', $.primary_expression),
+    list_splat: ($) => seq('*', $.expression),
 
-    dictionary_splat: ($) => seq('**', $.primary_expression),
+    dictionary_splat: ($) => seq('**', $.expression),
 
     global_statement: ($) => seq('global', commaSep1($.identifier)),
 
@@ -361,23 +351,10 @@ module.exports = grammar({
     argument_list: ($) =>
       seq(
         '(',
-        optional(
-          commaSep1(
-            choice(
-              $.expression,
-              alias($._list_splat_argument, $.list_splat),
-              alias($._dictionary_splat_argument, $.dictionary_splat),
-              $.keyword_argument
-            )
-          )
-        ),
+        optional(commaSep1(choice($.expression, $.list_splat, $.dictionary_splat, $.keyword_argument))),
         optional(','),
         ')'
       ),
-
-    _list_splat_argument: ($) => seq('*', $._expression_without_named_expression),
-
-    _dictionary_splat_argument: ($) => seq('**', $._expression_without_named_expression),
 
     decorated_definition: ($) =>
       seq(repeat1($.decorator), field('definition', choice($.class_definition, $.function_definition))),
@@ -392,7 +369,7 @@ module.exports = grammar({
 
     dotted_name: ($) => prec(1, sep1($.identifier, '.')),
 
-    case_pattern: ($) => prec(1, choice(alias($._as_pattern, $.as_pattern), $._simple_pattern)),
+    case_pattern: ($) => prec(1, choice($.as_pattern, $._simple_pattern)),
 
     _simple_pattern: ($) =>
       prec(
@@ -416,7 +393,7 @@ module.exports = grammar({
         )
       ),
 
-    _as_pattern: ($) => seq($.case_pattern, 'as', field('alias', $.identifier)),
+    as_pattern: ($) => seq($.case_pattern, 'as', field('alias', $.identifier)),
 
     union_pattern: ($) => prec.right(seq($._simple_pattern, repeat1(prec.left(seq('|', $._simple_pattern))))),
 
@@ -464,25 +441,19 @@ module.exports = grammar({
         seq(field('name', $.identifier), ':', field('type', $.type), '=', field('value', $.expression))
       ),
 
-    list_splat_pattern: ($) => seq('*', choice($.identifier, $.keyword_identifier, $.subscript, $.attribute)),
+    list_splat_pattern: ($) => seq('*', $.identifier),
 
-    dictionary_splat_pattern: ($) => seq('**', choice($.identifier, $.keyword_identifier, $.subscript, $.attribute)),
+    dictionary_splat_pattern: ($) => seq('**', $.identifier),
 
-    as_pattern: ($) =>
-      prec.left(seq($.expression, 'as', field('alias', alias($.expression, sym('as_pattern_target'))))),
-
-    _expression_within_for_in_clause: ($) => choice($.expression, alias($.lambda_within_for_in_clause, $.lambda)),
-
-    expression: ($) => choice($._expression_without_named_expression, $.named_expression),
-
-    _expression_without_named_expression: ($) =>
+    expression: ($) =>
       choice(
         $.comparison_operator,
         $.not_operator,
         $.boolean_operator,
         $.lambda,
         $.primary_expression,
-        $.conditional_expression
+        $.conditional_expression,
+        $.named_expression
       ),
 
     primary_expression: ($) =>
@@ -514,26 +485,12 @@ module.exports = grammar({
         $.ellipsis
       ),
 
-    not_operator: ($) => prec(PREC.not, seq('not', field('argument', $._expression_without_named_expression))),
+    not_operator: ($) => prec(PREC.not, seq('not', field('argument', $.expression))),
 
     boolean_operator: ($) =>
       choice(
-        prec.left(
-          PREC.and,
-          seq(
-            field('left', $._expression_without_named_expression),
-            field('operator', 'and'),
-            field('right', $._expression_without_named_expression)
-          )
-        ),
-        prec.left(
-          PREC.or,
-          seq(
-            field('left', $._expression_without_named_expression),
-            field('operator', 'or'),
-            field('right', $._expression_without_named_expression)
-          )
-        )
+        prec.left(PREC.and, seq(field('left', $.expression), field('operator', 'and'), field('right', $.expression))),
+        prec.left(PREC.or, seq(field('left', $.expression), field('operator', 'or'), field('right', $.expression)))
       ),
 
     binary_operator: ($) => {
@@ -602,20 +559,7 @@ module.exports = grammar({
     lambda: ($) =>
       prec(
         PREC.lambda,
-        seq(
-          'lambda',
-          field('parameters', optional($.lambda_parameters)),
-          ':',
-          field('body', $._expression_without_named_expression)
-        )
-      ),
-
-    lambda_within_for_in_clause: ($) =>
-      seq(
-        'lambda',
-        field('parameters', optional($.lambda_parameters)),
-        ':',
-        field('body', $._expression_within_for_in_clause)
+        seq('lambda', field('parameters', optional($.lambda_parameters)), ':', field('body', $.expression))
       ),
 
     assignment: ($) =>
@@ -631,7 +575,9 @@ module.exports = grammar({
 
     _target_list: ($) => seq($._target, ',', optional(seq(commaSep1($._target), optional(',')))),
 
-    _target: ($) => choice($.primary_expression, $.list_splat),
+    _target: ($) => choice($.primary_expression, alias($._splat_target, $.list_splat)),
+
+    _splat_target: ($) => seq('*', $.primary_expression),
 
     augmented_assignment: ($) =>
       seq(
@@ -642,8 +588,7 @@ module.exports = grammar({
 
     _right_hand_side: ($) => choice($._expressions, $.yield, $.assignment),
 
-    yield: ($) =>
-      prec.right(seq('yield', choice(seq('from', $._expression_without_named_expression), optional($._expressions)))),
+    yield: ($) => prec.right(seq('yield', choice(seq('from', $.expression), optional($._expressions)))),
 
     attribute: ($) =>
       prec(PREC.call, seq(field('object', $.primary_expression), '.', field('attribute', $.identifier))),
@@ -654,7 +599,7 @@ module.exports = grammar({
         seq(
           field('value', $.primary_expression),
           '[',
-          commaSep1(field('subscript', choice($.expression, alias($._list_splat_argument, $.list_splat), $.slice))),
+          commaSep1(field('subscript', choice($.expression, $.list_splat, $.slice))),
           optional(','),
           ']'
         )
@@ -682,7 +627,7 @@ module.exports = grammar({
         )
       ),
 
-    type: ($) => $._expression_without_named_expression,
+    type: ($) => $.expression,
 
     keyword_argument: ($) =>
       seq(field('name', choice($.identifier, $.keyword_identifier)), '=', field('value', $.expression)),
@@ -702,23 +647,13 @@ module.exports = grammar({
       seq('[', field('body', choice($.expression, $.list_splat)), $._comprehension_clauses, ']'),
 
     dictionary_comprehension: ($) =>
-      seq(
-        '{',
-        field('body', choice($.pair, alias($._dictionary_splat_argument, $.dictionary_splat))),
-        $._comprehension_clauses,
-        '}'
-      ),
+      seq('{', field('body', choice($.pair, $.dictionary_splat)), $._comprehension_clauses, '}'),
 
     set_comprehension: ($) =>
       seq('{', field('body', choice($.expression, $.list_splat)), $._comprehension_clauses, '}'),
 
     generator_expression: ($) =>
-      seq(
-        '(',
-        field('body', choice($.expression, alias($._list_splat_argument, $.list_splat))),
-        $._comprehension_clauses,
-        ')'
-      ),
+      seq('(', field('body', choice($.expression, $.list_splat)), $._comprehension_clauses, ')'),
 
     _comprehension_clauses: ($) => seq($.for_in_clause, repeat(choice($.for_in_clause, $.if_clause))),
 
@@ -727,30 +662,12 @@ module.exports = grammar({
     _collection_elements: ($) => seq(commaSep1(choice($.expression, $.list_splat)), optional(',')),
 
     for_in_clause: ($) =>
-      prec.left(
-        seq(
-          optional('async'),
-          'for',
-          field('left', $._targets),
-          'in',
-          field('right', commaSep1($._expression_within_for_in_clause)),
-          optional(',')
-        )
-      ),
+      prec.left(seq(optional('async'), 'for', field('left', $._targets), 'in', field('right', $.expression))),
 
     if_clause: ($) => seq('if', $.expression),
 
     conditional_expression: ($) =>
-      prec.right(
-        PREC.conditional,
-        seq(
-          $._expression_without_named_expression,
-          'if',
-          $._expression_without_named_expression,
-          'else',
-          $._expression_without_named_expression
-        )
-      ),
+      prec.right(PREC.conditional, seq($.expression, 'if', $.expression, 'else', $.expression)),
 
     concatenated_string: ($) => seq($.string, repeat1($.string)),
 

@@ -100,13 +100,19 @@ from __future__ import (absolute_import, division, print_function,
 --------------------------------------------------------------------------------
 
 (module
-  (future_import_statement
+  (import_from_statement
+    (dotted_name
+      (identifier))
     (dotted_name
       (identifier)))
-  (future_import_statement
+  (import_from_statement
+    (dotted_name
+      (identifier))
     (dotted_name
       (identifier)))
-  (future_import_statement
+  (import_from_statement
+    (dotted_name
+      (identifier))
     (dotted_name
       (identifier))
     (dotted_name
@@ -479,8 +485,9 @@ finally:
         (expression_statement
           (identifier))))
     (except_clause
-      value: (identifier)
-      value: (identifier)
+      value: (expression_list
+        (identifier)
+        (identifier))
       (block
         (expression_statement
           (identifier))))
@@ -551,52 +558,42 @@ with e as f, g as h,:
   (with_statement
     (with_clause
       (with_item
-        (as_pattern
-          (identifier)
-          (as_pattern_target
-            (identifier)))))
+        (identifier)
+        (identifier)))
     (block
       (expression_statement
         (identifier))))
   (with_statement
     (with_clause
       (with_item
-        (as_pattern
-          (call
-            (identifier)
-            (argument_list
-              (string
-                (string_start)
-                (string_content)
-                (string_end))))
-          (as_pattern_target
-            (identifier))))
+        (call
+          (identifier)
+          (argument_list
+            (string
+              (string_start)
+              (string_content)
+              (string_end))))
+        (identifier))
       (with_item
-        (as_pattern
-          (call
-            (identifier)
-            (argument_list
-              (string
-                (string_start)
-                (string_content)
-                (string_end))))
-          (as_pattern_target
-            (identifier)))))
+        (call
+          (identifier)
+          (argument_list
+            (string
+              (string_start)
+              (string_content)
+              (string_end))))
+        (identifier)))
     (block
       (expression_statement
         (identifier))))
   (with_statement
     (with_clause
       (with_item
-        (as_pattern
-          (identifier)
-          (as_pattern_target
-            (identifier))))
+        (identifier)
+        (identifier))
       (with_item
-        (as_pattern
-          (identifier)
-          (as_pattern_target
-            (identifier)))))
+        (identifier)
+        (identifier)))
     (block
       (expression_statement
         (identifier)))))
