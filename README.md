@@ -73,7 +73,7 @@ parser.setLanguage(await Language.load(python));
 
 The package also ships the node types in `src/node-types.json`.
 
-As in CPython's `ast` module, an annotation is an ordinary expression: `list[int] | None` is a `binary_operator` whose left operand is a `subscript`. A `type` node wraps the expression, so that annotations can be told from values.
+As in CPython's `ast` module, an annotation is an ordinary expression: `list[int] | None` is a `binary_operator` whose left operand is a `subscript`. A `type` node wraps the expression, so that annotations can be told from values. The exception is an unpacked annotation: in `*args: *Ts`, the `type` field of the parameter is a `list_splat`.
 
 In Rust, depend on the [crate](https://crates.io/crates/willbooster-tree-sitter-python) and on
 [willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter) 52.0.2:
