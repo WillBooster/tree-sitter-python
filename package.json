@@ -50,7 +50,7 @@
     "@vitest/browser-playwright": "5.1.2",
     "@willbooster/oxlint-config": "1.4.9",
     "@willbooster/wb": "24.6.0",
-    "@willbooster/web-tree-sitter": "53.0.0",
+    "@willbooster/web-tree-sitter": "53.0.1",
     "lefthook": "2.3.2",
     "oxlint": "1.97.0",
     "oxlint-tsgolint": "7.0.2009",
