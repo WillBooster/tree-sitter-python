@@ -830,9 +830,9 @@ match event.get():
           (class_pattern
             (dotted_name
               (identifier))
-            (case_pattern
-              (keyword_pattern
-                (identifier)
+            (keyword_pattern
+              (identifier)
+              (case_pattern
                 (tuple_pattern
                   (case_pattern
                     (dotted_name
@@ -853,9 +853,9 @@ match event.get():
             (class_pattern
               (dotted_name
                 (identifier))
-              (case_pattern
-                (keyword_pattern
-                  (identifier)
+              (keyword_pattern
+                (identifier)
+                (case_pattern
                   (string
                     (string_start)
                     (string_content)
@@ -875,9 +875,9 @@ match event.get():
           (class_pattern
             (dotted_name
               (identifier))
-            (case_pattern
-              (keyword_pattern
-                (identifier)
+            (keyword_pattern
+              (identifier)
+              (case_pattern
                 (string
                   (string_start)
                   (string_content)
@@ -987,9 +987,9 @@ match event.get():
                 (case_pattern
                   (dotted_name
                     (identifier)))))
-            (case_pattern
-              (keyword_pattern
-                (identifier)
+            (keyword_pattern
+              (identifier)
+              (case_pattern
                 (dotted_name
                   (identifier)
                   (identifier))))))
@@ -1366,17 +1366,17 @@ match x:
           (class_pattern
             (dotted_name
               (identifier))
-            (case_pattern
-              (keyword_pattern
-                (identifier)
+            (keyword_pattern
+              (identifier)
+              (case_pattern
                 (integer)))
-            (case_pattern
-              (keyword_pattern
-                (identifier)
+            (keyword_pattern
+              (identifier)
+              (case_pattern
                 (integer)))
-            (case_pattern
-              (keyword_pattern
-                (identifier)
+            (keyword_pattern
+              (identifier)
+              (case_pattern
                 (integer)))))
         (comment)
         (block
@@ -1391,17 +1391,17 @@ match x:
               (identifier))
             (case_pattern
               (integer))
-            (case_pattern
-              (keyword_pattern
-                (identifier)
+            (keyword_pattern
+              (identifier)
+              (case_pattern
                 (integer)))
-            (case_pattern
-              (keyword_pattern
-                (identifier)
+            (keyword_pattern
+              (identifier)
+              (case_pattern
                 (integer)))
-            (case_pattern
-              (keyword_pattern
-                (identifier)
+            (keyword_pattern
+              (identifier)
+              (case_pattern
                 (integer)))))
         (comment)
         (block
@@ -1431,17 +1431,17 @@ match x:
           (class_pattern
             (dotted_name
               (identifier))
-            (case_pattern
-              (keyword_pattern
-                (identifier)
+            (keyword_pattern
+              (identifier)
+              (case_pattern
                 (integer)))
-            (case_pattern
-              (keyword_pattern
-                (identifier)
+            (keyword_pattern
+              (identifier)
+              (case_pattern
                 (integer)))
-            (case_pattern
-              (keyword_pattern
-                (identifier)
+            (keyword_pattern
+              (identifier)
+              (case_pattern
                 (integer)))))
         (comment)
         (block
@@ -1456,17 +1456,17 @@ match x:
               (identifier))
             (case_pattern
               (integer))
-            (case_pattern
-              (keyword_pattern
-                (identifier)
+            (keyword_pattern
+              (identifier)
+              (case_pattern
                 (integer)))
-            (case_pattern
-              (keyword_pattern
-                (identifier)
+            (keyword_pattern
+              (identifier)
+              (case_pattern
                 (integer)))
-            (case_pattern
-              (keyword_pattern
-                (identifier)
+            (keyword_pattern
+              (identifier)
+              (case_pattern
                 (integer)))))
         (comment)
         (block
@@ -1612,5 +1612,45 @@ match *a,:
     (block
       (case_clause
         (case_pattern)
+        (block
+          (pass_statement))))))
+
+================================================================================
+Capturing the value of a keyword pattern
+================================================================================
+
+match command:
+    case Move(start=Point() as origin, speed=1 | 2 as pace):
+        pass
+
+--------------------------------------------------------------------------------
+
+(module
+  (match_statement
+    (identifier)
+    (block
+      (case_clause
+        (case_pattern
+          (class_pattern
+            (dotted_name
+              (identifier))
+            (keyword_pattern
+              (identifier)
+              (case_pattern
+                (as_pattern
+                  (case_pattern
+                    (class_pattern
+                      (dotted_name
+                        (identifier))))
+                  (identifier))))
+            (keyword_pattern
+              (identifier)
+              (case_pattern
+                (as_pattern
+                  (case_pattern
+                    (union_pattern
+                      (integer)
+                      (integer)))
+                  (identifier))))))
         (block
           (pass_statement))))))
