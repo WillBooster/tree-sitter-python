@@ -40,18 +40,19 @@ test.each([
     largeFastest = Math.min(largeFastest, parseCpuTime(large));
   }
   expect(largeFastest / smallFastest).toBeLessThan(18);
-  // process.threadCpuUsage reports microseconds.
-  expect(largeFastest).toBeLessThan(5_000_000);
 });
 
 // A clock that ticks every few milliseconds reports 0 for a single fast parse, so parses repeat for many ticks.
 function parseCpuTime(source: string): number {
   const start = process.threadCpuUsage();
+  // The test timeout cannot interrupt a synchronous parse, so the first parse over the budget has to end the test.
+  const maxMicroseconds = 1_000_000;
   for (let count = 1; ; count++) {
     const tree = parser.parse(source);
     if (!tree) throw new Error('The parser returned no tree');
     tree.delete();
     const { system, user } = process.threadCpuUsage(start);
+    expect(system + user).toBeLessThan(maxMicroseconds);
     if (system + user >= 50_000) return (system + user) / count;
   }
 }
