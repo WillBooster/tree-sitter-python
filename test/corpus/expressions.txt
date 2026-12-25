@@ -1072,10 +1072,8 @@ async with a as b:
   (with_statement
     (with_clause
       (with_item
-        value: (as_pattern
-          (identifier)
-          alias: (as_pattern_target
-            (identifier)))))
+        value: (identifier)
+        target: (identifier)))
     body: (block
       (for_statement
         left: (identifier)
