@@ -2020,6 +2020,10 @@
           },
           {
             "type": "SYMBOL",
+            "name": "parenthesized_pattern"
+          },
+          {
+            "type": "SYMBOL",
             "name": "tuple_pattern"
           },
           {
@@ -2186,6 +2190,23 @@
         }
       ]
     },
+    "parenthesized_pattern": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "("
+        },
+        {
+          "type": "SYMBOL",
+          "name": "case_pattern"
+        },
+        {
+          "type": "STRING",
+          "value": ")"
+        }
+      ]
+    },
     "tuple_pattern": {
       "type": "SEQ",
       "members": [
@@ -2197,8 +2218,29 @@
           "type": "CHOICE",
           "members": [
             {
-              "type": "SYMBOL",
-              "name": "_case_patterns"
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "case_pattern"
+                },
+                {
+                  "type": "STRING",
+                  "value": ","
+                },
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "_case_patterns"
+                    },
+                    {
+                      "type": "BLANK"
+                    }
+                  ]
+                }
+              ]
             },
             {
               "type": "BLANK"

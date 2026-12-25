@@ -23,10 +23,15 @@ test('uses a Wasm build built from the current parser', () => {
 
 // Thread CPU excludes concurrent test workers and background Wasm compilation/collection.
 // The ratio allows headroom over tenfold input growth while detecting quadratic work.
-test('parses line errors with bounded CPU growth', { timeout: 60_000 }, () => {
-  const line = '$ a\n';
-  const small = line.repeat(2000);
-  const large = line.repeat(20_000);
+test.each([
+  ['line errors', '', '$ a\n', ''],
+  ['line continuations', '', '\\\n', ''],
+  ['line continuations between blank lines', '', '\\\n  \n', ''],
+  ['line continuations between blank lines before a stray backslash', '', '\\\n  \n', String.raw`\ x`],
+  ['line continuations after a stray character', '$ ', '\\\n', '\n'],
+])('parses %s with bounded CPU growth', { timeout: 60_000 }, (_, start, line, end) => {
+  const small = start + line.repeat(2000) + end;
+  const large = start + line.repeat(20_000) + end;
   parseCpuTime(large);
   parseCpuTime(large);
   let smallFastest = Infinity;
@@ -36,17 +41,19 @@ test('parses line errors with bounded CPU growth', { timeout: 60_000 }, () => {
     largeFastest = Math.min(largeFastest, parseCpuTime(large));
   }
   expect(largeFastest / smallFastest).toBeLessThan(18);
-  // process.threadCpuUsage reports microseconds.
-  expect(largeFastest).toBeLessThan(5_000_000);
 });
 
+// A clock that ticks every few milliseconds reports 0 for a single fast parse, so parses repeat for many ticks.
 function parseCpuTime(source: string): number {
   const start = process.threadCpuUsage();
-  const tree = parser.parse(source);
-  const { system, user } = process.threadCpuUsage(start);
-  if (!tree) throw new Error('The parser returned no tree');
-  const { hasError } = tree.rootNode;
-  tree.delete();
-  expect(hasError).toBe(true);
-  return system + user;
+  // The test timeout cannot interrupt a synchronous parse, so the first parse over the budget has to end the test.
+  const maxMicroseconds = 1_000_000;
+  for (let count = 1; ; count++) {
+    const tree = parser.parse(source);
+    if (!tree) throw new Error('The parser returned no tree');
+    tree.delete();
+    const { system, user } = process.threadCpuUsage(start);
+    expect(system + user).toBeLessThan(maxMicroseconds);
+    if (system + user >= 50_000) return (system + user) / count;
+  }
 }
