@@ -42,11 +42,14 @@ test.each([
   expect(largeFastest).toBeLessThan(5_000_000);
 });
 
+// A clock that ticks every few milliseconds reports 0 for a single fast parse, so parses repeat for many ticks.
 function parseCpuTime(source: string): number {
   const start = process.threadCpuUsage();
-  const tree = parser.parse(source);
-  const { system, user } = process.threadCpuUsage(start);
-  if (!tree) throw new Error('The parser returned no tree');
-  tree.delete();
-  return system + user;
+  for (let count = 1; ; count++) {
+    const tree = parser.parse(source);
+    if (!tree) throw new Error('The parser returned no tree');
+    tree.delete();
+    const { system, user } = process.threadCpuUsage(start);
+    if (system + user >= 50_000) return (system + user) / count;
+  }
 }
