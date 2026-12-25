@@ -83,7 +83,8 @@ static inline bool is_layout_extra(int32_t character) {
 static bool is_physical_line_start(Scanner *scanner, TSLexer *lexer, uint32_t leading_columns);
 static bool scan_ignored_line_breaks(Scanner *scanner, TSLexer *lexer);
 static bool scan_line_continuation(Scanner *scanner, TSLexer *lexer);
-static bool next_line_is_continuation(TSLexer *lexer);
+static bool blank_lines_precede_continuation(TSLexer *lexer);
+static bool advance_continuation(TSLexer *lexer, bool *line_feed);
 static void skip_layout(TSLexer *lexer);
 static bool is_layout(int32_t character);
 static bool skip_line_ending(TSLexer *lexer);
@@ -123,7 +124,8 @@ bool tree_sitter_python_external_scanner_scan(void *payload, TSLexer *lexer, con
         }
     }
 
-    if (scanner->line_break_ready && valid_symbols[LINE_BREAK] && scan_ignored_line_breaks(scanner, lexer)) {
+    if ((scanner->line_break_ready || scanner->continuation_ready) && valid_symbols[LINE_BREAK] &&
+        scan_ignored_line_breaks(scanner, lexer)) {
         return true;
     }
 
@@ -324,6 +326,8 @@ bool tree_sitter_python_external_scanner_scan(void *payload, TSLexer *lexer, con
             } else if (at_eof(lexer)) {
                 found_end_of_line = true;
                 break;
+            } else if (consumed_newline || found_line_continuation) {
+                break;
             } else {
                 return false;
             }
@@ -476,36 +480,28 @@ static bool scan_ignored_line_breaks(Scanner *scanner, TSLexer *lexer) {
 
 static bool scan_line_continuation(Scanner *scanner, TSLexer *lexer) {
     skip_layout(lexer);
-    if (lexer->lookahead != '\\') {
-        return false;
-    }
-    advance(lexer);
-    if (lexer->lookahead != '\n' && lexer->lookahead != '\r') {
-        return false;
-    }
-    bool carriage_return = lexer->lookahead == '\r';
-    bool line_feed = !carriage_return;
-    advance(lexer);
-    if (carriage_return && lexer->lookahead == '\n') {
-        advance(lexer);
-        line_feed = true;
-    }
-    if (at_eof(lexer)) {
+    bool line_feed;
+    if (!advance_continuation(lexer, &line_feed)) {
         return false;
     }
     lexer->mark_end(lexer);
     lexer->result_symbol = LINE_CONTINUATION;
     scanner->line_start_column = line_feed ? 0 : lexer->get_column(lexer);
-    // Without this lookahead, each line of a run of continuations would scan the rest of the run again.
-    scanner->continuation_ready = next_line_is_continuation(lexer);
+    // Without this lookahead, each line of a run of continuations and blank lines would scan the rest of the run again.
+    scanner->continuation_ready = blank_lines_precede_continuation(lexer);
     return true;
 }
 
 // `skip` would move the start of the token that `mark_end` has already ended.
-static bool next_line_is_continuation(TSLexer *lexer) {
-    while (is_layout(lexer->lookahead)) {
+static bool blank_lines_precede_continuation(TSLexer *lexer) {
+    while (is_layout(lexer->lookahead) || lexer->lookahead == '\n' || lexer->lookahead == '\r') {
         advance(lexer);
     }
+    bool line_feed;
+    return advance_continuation(lexer, &line_feed);
+}
+
+static bool advance_continuation(TSLexer *lexer, bool *line_feed) {
     if (lexer->lookahead != '\\') {
         return false;
     }
@@ -514,9 +510,11 @@ static bool next_line_is_continuation(TSLexer *lexer) {
         return false;
     }
     bool carriage_return = lexer->lookahead == '\r';
+    *line_feed = !carriage_return;
     advance(lexer);
     if (carriage_return && lexer->lookahead == '\n') {
         advance(lexer);
+        *line_feed = true;
     }
     return !at_eof(lexer);
 }

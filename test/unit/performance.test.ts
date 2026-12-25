@@ -24,11 +24,13 @@ test('uses a Wasm build built from the current parser', () => {
 // Thread CPU excludes concurrent test workers and background Wasm compilation/collection.
 // The ratio allows headroom over tenfold input growth while detecting quadratic work.
 test.each([
-  ['line errors', '$ a\n'],
-  ['line continuations', '\\\n'],
-])('parses %s with bounded CPU growth', { timeout: 60_000 }, (_, line) => {
-  const small = line.repeat(2000);
-  const large = line.repeat(20_000);
+  ['line errors', '$ a\n', ''],
+  ['line continuations', '\\\n', ''],
+  ['line continuations between blank lines', '\\\n  \n', ''],
+  ['line continuations before a stray backslash', '\\\n', String.raw`\ x`],
+])('parses %s with bounded CPU growth', { timeout: 60_000 }, (_, line, end) => {
+  const small = line.repeat(2000) + end;
+  const large = line.repeat(20_000) + end;
   parseCpuTime(large);
   parseCpuTime(large);
   let smallFastest = Infinity;
