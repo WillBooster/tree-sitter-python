@@ -29,6 +29,9 @@ test.each([
   ['line continuations between blank lines', '', '\\\n  \n', ''],
   ['line continuations between blank lines before a stray backslash', '', '\\\n  \n', String.raw`\ x`],
   ['line continuations after a stray character', '$ ', '\\\n', '\n'],
+  ['comment lines in a block', 'if a:\n    b\n', '# c\n    # c\n', '    c\n'],
+  ['comment lines after a block', 'if a:\n    b\n', '# c\n', 'c\n'],
+  ['unclosed brackets before a wrong closing bracket', 'f(', 'a[', ')\n'],
 ])('parses %s with bounded CPU growth', { timeout: 60_000 }, (_, start, line, end) => {
   const small = start + line.repeat(2000) + end;
   const large = start + line.repeat(20_000) + end;

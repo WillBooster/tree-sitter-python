@@ -81,10 +81,9 @@ module.exports = grammar({
     sym('line_continuation'),
   ],
 
-  // The scanner may see these tokens as valid where the grammar does not accept them, so it must not rely on their
-  // validity alone: `accepts_layout` in src/scanner.c ignores the layout tokens inside brackets.
+  // Listing `_newline` as well would shrink the Wasm by another 5 KB, but then the scanner could no longer tell the end of
+  // a statement from a line break after a bracket that error recovery left open.
   mergeableExternals: () => [
-    sym('_newline'),
     sym('_indent'),
     sym('_dedent'),
     sym('string_start'),

@@ -57,17 +57,22 @@ enum {
     STATE_INTERPOLATED_STRING = 1u << 0, STATE_COMMENT_ONLY = 1u << 1, STATE_LINE_BREAK_READY = 1u << 2,
     STATE_CONTINUED_LINE_START = 1u << 3, STATE_CONTINUATION_READY = 1u << 4, STATE_HAS_PENDING_DEDENTS = 1u << 5,
     STATE_HAS_BRACKET_DEPTH = 1u << 6, STATE_EXTENDED_HEADER = 1u << 7,
-    STATE_WIDE_BRACKET_DEPTH = 1u << 8, STATE_HAS_LINE_START_COLUMN = 1u << 9,
+    STATE_HAS_CODE_INDENT = 1u << 8, STATE_HAS_LINE_START_COLUMN = 1u << 9,
     STATE_WIDE_LINE_START_COLUMN = 1u << 10, STATE_HAS_DELIMITERS = 1u << 11,
-    STATE_WIDE_PENDING_DEDENTS = 1u << 12,
+    STATE_WIDE_PENDING_DEDENTS = 1u << 12, STATE_WIDE_CODE_INDENT = 1u << 13,
+    // The limit of CPython's tokenizer
+    MAX_BRACKET_DEPTH = 200, BRACKETS_PER_BYTE = 4, MAX_UNCLOSED_BRACKETS = 16,
 };
 
 typedef struct {
     Array(uint16_t) indents;
     Array(Delimiter) delimiters;
     bool inside_interpolated_string, comment_only, line_break_ready, continued_line_start, continuation_ready;
-    uint16_t pending_dedents;
-    uint32_t bracket_depth, line_start_column;
+    // Without `code_indent`, each line of a run of comments would scan the rest of the run again.
+    bool knows_code_indent;
+    uint16_t pending_dedents, code_indent;
+    uint32_t line_start_column;
+    uint8_t bracket_depth, brackets[MAX_BRACKET_DEPTH / BRACKETS_PER_BYTE];
 } Scanner;
 
 static inline void advance(TSLexer *lexer) { lexer->advance(lexer, false); }
@@ -91,9 +96,13 @@ static bool skip_line_ending(TSLexer *lexer);
 static bool scan_format_specifier(TSLexer *lexer, bool multiline);
 static bool emit_bracket(Scanner *scanner, TSLexer *lexer, enum TokenType symbol);
 static bool scan_bracket(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols);
+static void open_bracket(Scanner *scanner, unsigned kind);
+static bool close_bracket(Scanner *scanner, unsigned kind);
+static void truncate_brackets(Scanner *scanner, unsigned depth);
 static uint16_t count_dedents(Scanner *scanner, uint16_t indent);
 static size_t write_compact_u32(char *buffer, size_t size, uint32_t value);
 static unsigned serialize_indents(Scanner *scanner, char *buffer, size_t size);
+static size_t bracket_bytes(const Scanner *scanner);
 static size_t deserialize_context(Scanner *scanner, const char *buffer, unsigned length);
 static uint32_t read_compact_u32(const char *buffer, unsigned length, size_t *size, bool wide);
 static size_t deserialize_delimiters(Scanner *scanner, const char *buffer, unsigned length, size_t size);
@@ -103,13 +112,6 @@ bool tree_sitter_python_external_scanner_scan(void *payload, TSLexer *lexer, con
     Scanner *scanner = (Scanner *)payload;
 
     bool error_recovery_mode = valid_symbols[STRING_CONTENT] && valid_symbols[INDENT];
-    // Merged parse states accept layout tokens inside brackets too, where line ends and indentation have no meaning. A
-    // state that accepts no closing bracket is outside brackets, even if error recovery left `bracket_depth` too high.
-    bool accepts_layout = error_recovery_mode || scanner->bracket_depth == 0 ||
-                          (!valid_symbols[CLOSE_PAREN] && !valid_symbols[CLOSE_BRACKET] && !valid_symbols[CLOSE_BRACE]);
-    bool accepts_newline = accepts_layout && valid_symbols[NEWLINE];
-    bool accepts_indent = accepts_layout && valid_symbols[INDENT];
-    bool accepts_dedent = accepts_layout && valid_symbols[DEDENT];
 
     if (valid_symbols[FORMAT_SPECIFIER_CONTENT] && !error_recovery_mode) {
         bool multiline = scanner->delimiters.size > 0 && is_triple(*array_back(&scanner->delimiters));
@@ -124,7 +126,7 @@ bool tree_sitter_python_external_scanner_scan(void *payload, TSLexer *lexer, con
     while (scanner->pending_dedents > 0) {
         scanner->pending_dedents--;
         array_pop(&scanner->indents);
-        if (accepts_dedent) {
+        if (valid_symbols[DEDENT]) {
             lexer->mark_end(lexer);
             lexer->result_symbol = DEDENT;
             return true;
@@ -251,10 +253,10 @@ bool tree_sitter_python_external_scanner_scan(void *payload, TSLexer *lexer, con
         }
     }
 
-    bool at_line_start = scanner->bracket_depth == 0 && !scanner->comment_only && !accepts_newline && !accepts_indent &&
-                         !accepts_dedent && (lexer->lookahead == '\n' || lexer->lookahead == '\r') &&
+    bool at_line_start = scanner->bracket_depth == 0 && !scanner->comment_only && !valid_symbols[NEWLINE] && !valid_symbols[INDENT] &&
+                         !valid_symbols[DEDENT] && (lexer->lookahead == '\n' || lexer->lookahead == '\r') &&
                          is_physical_line_start(scanner, lexer, 0);
-    if (valid_symbols[LINE_BREAK] && !accepts_newline && !accepts_indent && !accepts_dedent &&
+    if (valid_symbols[LINE_BREAK] && !valid_symbols[NEWLINE] && !valid_symbols[INDENT] && !valid_symbols[DEDENT] &&
         !valid_symbols[STRING_CONTENT] && (scanner->bracket_depth > 0 || scanner->comment_only || (at_line_start && scanner->indents.size == 1)) &&
         scan_ignored_line_breaks(scanner, lexer)) {
         return true;
@@ -272,7 +274,7 @@ bool tree_sitter_python_external_scanner_scan(void *payload, TSLexer *lexer, con
     int32_t first_comment_indent_length = -1;
     for (;;) {
         if (lexer->lookahead == '\n' || lexer->lookahead == '\r') {
-            if (!consumed_newline && !found_line_continuation && !ignore_newline && !accepts_newline) {
+            if (!consumed_newline && !found_line_continuation && !ignore_newline && !valid_symbols[NEWLINE]) {
                 ignore_newline |= is_physical_line_start(scanner, lexer, leading_columns);
             }
             found_end_of_line = true;
@@ -295,7 +297,7 @@ bool tree_sitter_python_external_scanner_scan(void *payload, TSLexer *lexer, con
             if (!consumed_newline && !found_line_continuation) leading_columns++;
             skip(lexer);
         } else if (lexer->lookahead == '#' && scanner->bracket_depth == 0 && !consumed_newline && !found_line_continuation &&
-                   !accepts_newline && valid_symbols[COMMENT] && is_physical_line_start(scanner, lexer, leading_columns)) {
+                   !valid_symbols[NEWLINE] && valid_symbols[COMMENT] && is_physical_line_start(scanner, lexer, leading_columns)) {
             while (lexer->lookahead && lexer->lookahead != '\n' && lexer->lookahead != '\r') {
                 advance(lexer);
             }
@@ -303,8 +305,8 @@ bool tree_sitter_python_external_scanner_scan(void *payload, TSLexer *lexer, con
             lexer->result_symbol = COMMENT;
             scanner->comment_only = true;
             return true;
-        } else if (lexer->lookahead == '#' && (accepts_indent || accepts_dedent ||
-                                               accepts_newline || valid_symbols[EXCEPT])) {
+        } else if (lexer->lookahead == '#' && (valid_symbols[INDENT] || valid_symbols[DEDENT] ||
+                                               valid_symbols[NEWLINE] || valid_symbols[EXCEPT])) {
             if (!found_end_of_line) {
                 if (found_line_continuation) {
                     break;
@@ -313,6 +315,10 @@ bool tree_sitter_python_external_scanner_scan(void *payload, TSLexer *lexer, con
             }
             if (first_comment_indent_length == -1) {
                 first_comment_indent_length = (int32_t)indent_length;
+            }
+            if (scanner->knows_code_indent) {
+                indent_length = scanner->code_indent;
+                break;
             }
             while (lexer->lookahead && lexer->lookahead != '\n' && lexer->lookahead != '\r') {
                 skip(lexer);
@@ -351,12 +357,14 @@ bool tree_sitter_python_external_scanner_scan(void *payload, TSLexer *lexer, con
         }
     }
 
+    scanner->knows_code_indent = first_comment_indent_length != -1 && !error_recovery_mode;
+    scanner->code_indent = scanner->knows_code_indent ? indent_length : 0;
     uint16_t dedent_indent = first_comment_indent_length > indent_length ? (uint16_t)first_comment_indent_length : indent_length;
     if (found_end_of_line) {
         if (scanner->indents.size > 0) {
             uint16_t current_indent_length = *array_back(&scanner->indents);
 
-            if (accepts_indent && !error_recovery_mode && indent_length > current_indent_length) {
+            if (valid_symbols[INDENT] && !error_recovery_mode && indent_length > current_indent_length) {
                 array_push(&scanner->indents, indent_length);
                 scanner->comment_only = false;
                 scanner->line_break_ready = consumed_newline;
@@ -364,14 +372,14 @@ bool tree_sitter_python_external_scanner_scan(void *payload, TSLexer *lexer, con
                 return true;
             }
 
-            if (accepts_dedent && !error_recovery_mode && indent_length < current_indent_length && !scanner->inside_interpolated_string &&
+            if (valid_symbols[DEDENT] && !error_recovery_mode && indent_length < current_indent_length && !scanner->inside_interpolated_string &&
 
                 // Wait to create a dedent token until we've consumed any
                 // comments
                 // whose indentation matches the current block.
                 first_comment_indent_length < (int32_t)current_indent_length) {
                 array_pop(&scanner->indents);
-                scanner->bracket_depth = 0;
+                truncate_brackets(scanner, 0);
                 scanner->comment_only = false;
                 scanner->pending_dedents = count_dedents(scanner, dedent_indent);
                 scanner->line_break_ready = consumed_newline;
@@ -380,13 +388,11 @@ bool tree_sitter_python_external_scanner_scan(void *payload, TSLexer *lexer, con
             }
         }
 
-        // An unclosed bracket ends with the input, so that recovery can close it.
-        if ((accepts_newline || (valid_symbols[NEWLINE] && at_eof(lexer))) && (!error_recovery_mode || consumed_newline)) {
+        if (valid_symbols[NEWLINE] && (!error_recovery_mode || consumed_newline)) {
             scanner->comment_only = false;
             if (first_comment_indent_length < (int32_t)*array_back(&scanner->indents)) {
                 scanner->pending_dedents = count_dedents(scanner, dedent_indent);
             }
-            scanner->bracket_depth = 0;
             scanner->line_break_ready = consumed_newline;
             lexer->result_symbol = NEWLINE;
             return true;
@@ -483,6 +489,10 @@ static bool scan_ignored_line_breaks(Scanner *scanner, TSLexer *lexer) {
     }
     if (!found_newline) {
         return false;
+    }
+    if (lexer->lookahead != '#') {
+        scanner->knows_code_indent = false;
+        scanner->code_indent = 0;
     }
     scanner->line_break_ready = false;
     scanner->continued_line_start = false;
@@ -605,14 +615,44 @@ static bool scan_bracket(Scanner *scanner, TSLexer *lexer, const bool *valid_sym
 }
 
 static bool emit_bracket(Scanner *scanner, TSLexer *lexer, enum TokenType symbol) {
+    unsigned kind = (unsigned)(symbol - OPEN_PAREN) / 2;
     if (symbol == OPEN_PAREN || symbol == OPEN_BRACKET || symbol == OPEN_BRACE) {
-        scanner->bracket_depth++;
-    } else if (scanner->bracket_depth > 0) {
-        scanner->bracket_depth--;
+        open_bracket(scanner, kind);
+    } else if (!close_bracket(scanner, kind)) {
+        return false;
     }
     lexer->mark_end(lexer);
     lexer->result_symbol = symbol;
     return true;
+}
+
+static void open_bracket(Scanner *scanner, unsigned kind) {
+    if (scanner->bracket_depth == MAX_BRACKET_DEPTH) {
+        return;
+    }
+    scanner->brackets[scanner->bracket_depth / BRACKETS_PER_BYTE] |=
+        (uint8_t)(kind << (scanner->bracket_depth % BRACKETS_PER_BYTE * 2));
+    scanner->bracket_depth++;
+}
+
+// Merged parse states accept every closing bracket, and error recovery leaves unclosed brackets level by level to reach
+// one that it closes. Without the limit, that takes quadratic time.
+static bool close_bracket(Scanner *scanner, unsigned kind) {
+    unsigned depth = scanner->bracket_depth;
+    for (unsigned unclosed = 0; depth > 0 && unclosed <= MAX_UNCLOSED_BRACKETS; depth--, unclosed++) {
+        if ((scanner->brackets[(depth - 1) / BRACKETS_PER_BYTE] >> ((depth - 1) % BRACKETS_PER_BYTE * 2) & 3u) == kind) {
+            truncate_brackets(scanner, depth - 1);
+            return true;
+        }
+    }
+    return false;
+}
+
+static void truncate_brackets(Scanner *scanner, unsigned depth) {
+    unsigned byte = depth / BRACKETS_PER_BYTE;
+    scanner->brackets[byte] &= (uint8_t)((1u << (depth % BRACKETS_PER_BYTE * 2)) - 1);
+    memset(&scanner->brackets[byte + 1], 0, sizeof(scanner->brackets) - byte - 1);
+    scanner->bracket_depth = (uint8_t)depth;
 }
 
 unsigned tree_sitter_python_external_scanner_serialize(void *payload, char *buffer) {
@@ -627,7 +667,8 @@ unsigned tree_sitter_python_external_scanner_serialize(void *payload, char *buff
         ((unsigned)(scanner->pending_dedents != 0) * STATE_HAS_PENDING_DEDENTS) |
         ((unsigned)(scanner->pending_dedents > UINT8_MAX) * STATE_WIDE_PENDING_DEDENTS) |
         ((unsigned)(scanner->bracket_depth != 0) * STATE_HAS_BRACKET_DEPTH) |
-        ((unsigned)(scanner->bracket_depth > UINT8_MAX) * STATE_WIDE_BRACKET_DEPTH) |
+        ((unsigned)scanner->knows_code_indent * STATE_HAS_CODE_INDENT) |
+        ((unsigned)(scanner->code_indent > UINT8_MAX) * STATE_WIDE_CODE_INDENT) |
         ((unsigned)(scanner->line_start_column != 0) * STATE_HAS_LINE_START_COLUMN) |
         ((unsigned)(scanner->line_start_column > UINT8_MAX) * STATE_WIDE_LINE_START_COLUMN) |
         ((unsigned)(delimiter_count != 0) * STATE_HAS_DELIMITERS));
@@ -640,7 +681,15 @@ unsigned tree_sitter_python_external_scanner_serialize(void *payload, char *buff
         buffer[size++] = (char)scanner->pending_dedents;
         if (scanner->pending_dedents > UINT8_MAX) buffer[size++] = (char)(scanner->pending_dedents >> 8);
     }
-    if (scanner->bracket_depth) size = write_compact_u32(buffer, size, scanner->bracket_depth);
+    if (scanner->knows_code_indent) {
+        buffer[size++] = (char)scanner->code_indent;
+        if (scanner->code_indent > UINT8_MAX) buffer[size++] = (char)(scanner->code_indent >> 8);
+    }
+    if (scanner->bracket_depth) {
+        buffer[size++] = (char)scanner->bracket_depth;
+        memcpy(&buffer[size], scanner->brackets, bracket_bytes(scanner));
+        size += bracket_bytes(scanner);
+    }
     if (scanner->line_start_column) size = write_compact_u32(buffer, size, scanner->line_start_column);
     if (delimiter_count > 0) {
         buffer[size++] = (char)delimiter_count;
@@ -694,6 +743,10 @@ void tree_sitter_python_external_scanner_deserialize(void *payload, const char *
     }
 }
 
+static size_t bracket_bytes(const Scanner *scanner) {
+    return (scanner->bracket_depth + BRACKETS_PER_BYTE - 1u) / BRACKETS_PER_BYTE;
+}
+
 static size_t deserialize_context(Scanner *scanner, const char *buffer, unsigned length) {
     uint16_t header = (uint8_t)buffer[0];
     size_t size = 1;
@@ -713,8 +766,17 @@ static size_t deserialize_context(Scanner *scanner, const char *buffer, unsigned
         scanner->pending_dedents = (uint8_t)buffer[size++];
         if (wide) scanner->pending_dedents |= (uint16_t)(uint8_t)buffer[size++] << 8;
     }
+    if (header & STATE_HAS_CODE_INDENT) {
+        bool wide = (header & STATE_WIDE_CODE_INDENT) != 0;
+        if (size + (wide ? 2 : 1) > length) return length;
+        scanner->knows_code_indent = true;
+        scanner->code_indent = (uint8_t)buffer[size++];
+        if (wide) scanner->code_indent |= (uint16_t)((uint8_t)buffer[size++] << 8);
+    }
     if (header & STATE_HAS_BRACKET_DEPTH) {
-        scanner->bracket_depth = read_compact_u32(buffer, length, &size, (header & STATE_WIDE_BRACKET_DEPTH) != 0);
+        scanner->bracket_depth = (uint8_t)buffer[size++];
+        memcpy(scanner->brackets, &buffer[size], bracket_bytes(scanner));
+        size += bracket_bytes(scanner);
     }
     if (header & STATE_HAS_LINE_START_COLUMN) {
         scanner->line_start_column = read_compact_u32(buffer, length, &size, (header & STATE_WIDE_LINE_START_COLUMN) != 0);
