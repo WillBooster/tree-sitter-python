@@ -5725,8 +5725,6 @@
     "parameter"
   ],
   "mergeable_externals": [
-    "_indent",
-    "_dedent",
     "string_start",
     "_open_paren",
     "_close_paren",

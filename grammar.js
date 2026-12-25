@@ -81,11 +81,10 @@ module.exports = grammar({
     sym('line_continuation'),
   ],
 
-  // Listing `_newline` as well would shrink the Wasm by another 5 KB, but then the scanner could no longer tell the end of
-  // a statement from a line break after a bracket that error recovery left open.
+  // Listing the layout tokens as well would shrink the Wasm by another 10 KB, but the scanner relies on their validity: it
+  // tells the end of a statement from a line break after a bracket that error recovery left open by `_newline`, and reads
+  // past a run of comments, once for each of them, where `_indent` or `_dedent` is valid.
   mergeableExternals: () => [
-    sym('_indent'),
-    sym('_dedent'),
     sym('string_start'),
     sym('_open_paren'),
     sym('_close_paren'),
