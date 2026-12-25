@@ -822,6 +822,10 @@
           "named": true
         },
         {
+          "type": "parenthesized_pattern",
+          "named": true
+        },
+        {
           "type": "splat_pattern",
           "named": true
         },
@@ -1177,6 +1181,10 @@
           },
           {
             "type": "none",
+            "named": true
+          },
+          {
+            "type": "parenthesized_pattern",
             "named": true
           },
           {
@@ -2361,6 +2369,21 @@
     }
   },
   {
+    "type": "parenthesized_pattern",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "case_pattern",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "pass_statement",
     "named": true,
     "fields": {}
@@ -2925,6 +2948,10 @@
         },
         {
           "type": "none",
+          "named": true
+        },
+        {
+          "type": "parenthesized_pattern",
           "named": true
         },
         {
