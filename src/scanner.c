@@ -100,10 +100,12 @@ static void open_bracket(Scanner *scanner, unsigned kind);
 static bool close_bracket(Scanner *scanner, unsigned kind);
 static void truncate_brackets(Scanner *scanner, unsigned depth);
 static uint16_t count_dedents(Scanner *scanner, uint16_t indent);
+static size_t write_compact_u16(char *buffer, size_t size, uint16_t value);
 static size_t write_compact_u32(char *buffer, size_t size, uint32_t value);
 static unsigned serialize_indents(Scanner *scanner, char *buffer, size_t size);
 static size_t bracket_bytes(const Scanner *scanner);
 static size_t deserialize_context(Scanner *scanner, const char *buffer, unsigned length);
+static uint16_t read_compact_u16(const char *buffer, unsigned length, size_t *size, bool wide);
 static uint32_t read_compact_u32(const char *buffer, unsigned length, size_t *size, bool wide);
 static size_t deserialize_delimiters(Scanner *scanner, const char *buffer, unsigned length, size_t size);
 static void deserialize_indents(Scanner *scanner, const char *buffer, unsigned length, size_t size);
@@ -677,14 +679,8 @@ unsigned tree_sitter_python_external_scanner_serialize(void *payload, char *buff
     size_t size = 0;
     buffer[size++] = (char)((header & 0x7fu) | (header > 0x7fu ? STATE_EXTENDED_HEADER : 0u));
     if (header > 0x7fu) buffer[size++] = (char)(header >> 8);
-    if (scanner->pending_dedents) {
-        buffer[size++] = (char)scanner->pending_dedents;
-        if (scanner->pending_dedents > UINT8_MAX) buffer[size++] = (char)(scanner->pending_dedents >> 8);
-    }
-    if (scanner->knows_code_indent) {
-        buffer[size++] = (char)scanner->code_indent;
-        if (scanner->code_indent > UINT8_MAX) buffer[size++] = (char)(scanner->code_indent >> 8);
-    }
+    if (scanner->pending_dedents) size = write_compact_u16(buffer, size, scanner->pending_dedents);
+    if (scanner->knows_code_indent) size = write_compact_u16(buffer, size, scanner->code_indent);
     if (scanner->bracket_depth) {
         buffer[size++] = (char)scanner->bracket_depth;
         memcpy(&buffer[size], scanner->brackets, bracket_bytes(scanner));
@@ -697,6 +693,12 @@ unsigned tree_sitter_python_external_scanner_serialize(void *payload, char *buff
         size += delimiter_count;
     }
     return serialize_indents(scanner, buffer, size);
+}
+
+static size_t write_compact_u16(char *buffer, size_t size, uint16_t value) {
+    buffer[size++] = (char)value;
+    if (value > UINT8_MAX) buffer[size++] = (char)(value >> 8);
+    return size;
 }
 
 static size_t write_compact_u32(char *buffer, size_t size, uint32_t value) {
@@ -761,17 +763,11 @@ static size_t deserialize_context(Scanner *scanner, const char *buffer, unsigned
     scanner->continued_line_start = (header & STATE_CONTINUED_LINE_START) != 0;
     scanner->continuation_ready = (header & STATE_CONTINUATION_READY) != 0;
     if (header & STATE_HAS_PENDING_DEDENTS) {
-        bool wide = (header & STATE_WIDE_PENDING_DEDENTS) != 0;
-        if (size + (wide ? 2 : 1) > length) return length;
-        scanner->pending_dedents = (uint8_t)buffer[size++];
-        if (wide) scanner->pending_dedents |= (uint16_t)(uint8_t)buffer[size++] << 8;
+        scanner->pending_dedents = read_compact_u16(buffer, length, &size, (header & STATE_WIDE_PENDING_DEDENTS) != 0);
     }
     if (header & STATE_HAS_CODE_INDENT) {
-        bool wide = (header & STATE_WIDE_CODE_INDENT) != 0;
-        if (size + (wide ? 2 : 1) > length) return length;
         scanner->knows_code_indent = true;
-        scanner->code_indent = (uint8_t)buffer[size++];
-        if (wide) scanner->code_indent |= (uint16_t)((uint8_t)buffer[size++] << 8);
+        scanner->code_indent = read_compact_u16(buffer, length, &size, (header & STATE_WIDE_CODE_INDENT) != 0);
     }
     if (header & STATE_HAS_BRACKET_DEPTH) {
         scanner->bracket_depth = (uint8_t)buffer[size++];
@@ -782,6 +778,16 @@ static size_t deserialize_context(Scanner *scanner, const char *buffer, unsigned
         scanner->line_start_column = read_compact_u32(buffer, length, &size, (header & STATE_WIDE_LINE_START_COLUMN) != 0);
     }
     return (header & STATE_HAS_DELIMITERS) ? deserialize_delimiters(scanner, buffer, length, size) : size;
+}
+
+static uint16_t read_compact_u16(const char *buffer, unsigned length, size_t *size, bool wide) {
+    if (*size + (wide ? 2 : 1) > length) {
+        *size = length;
+        return 0;
+    }
+    uint16_t value = (uint8_t)buffer[(*size)++];
+    if (wide) value |= (uint16_t)((uint8_t)buffer[(*size)++] << 8);
+    return value;
 }
 
 static uint32_t read_compact_u32(const char *buffer, unsigned length, size_t *size, bool wide) {
