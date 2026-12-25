@@ -346,6 +346,7 @@ module.exports = grammar({
           $.splat_pattern,
           $.union_pattern,
           $.list_pattern,
+          $.parenthesized_pattern,
           $.tuple_pattern,
           $.dict_pattern,
           $.string,
@@ -368,7 +369,9 @@ module.exports = grammar({
 
     _case_patterns: ($) => seq(commaSep1($.case_pattern), optional(',')),
 
-    tuple_pattern: ($) => seq('(', optional($._case_patterns), ')'),
+    parenthesized_pattern: ($) => seq('(', $.case_pattern, ')'),
+
+    tuple_pattern: ($) => seq('(', optional(seq($.case_pattern, ',', optional($._case_patterns))), ')'),
 
     dict_pattern: ($) => seq('{', optional($._dict_pattern_items), '}'),
 

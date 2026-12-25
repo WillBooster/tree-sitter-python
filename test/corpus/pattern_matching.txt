@@ -348,7 +348,7 @@ match command.split():
             (case_pattern
               (as_pattern
                 (case_pattern
-                  (tuple_pattern
+                  (parenthesized_pattern
                     (case_pattern
                       (union_pattern
                         (string
