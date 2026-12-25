@@ -315,6 +315,10 @@ bool tree_sitter_python_external_scanner_scan(void *payload, TSLexer *lexer, con
             }
             indent_length = 0;
         } else if (lexer->lookahead == '\\') {
+            // Error recovery needs no indentation, and reading on would scan the rest of a run again for each line.
+            if (error_recovery_mode && consumed_newline) {
+                break;
+            }
             if (!consumed_newline && !found_line_continuation) {
                 leading_continuation = true;
                 continuation_starts_line = is_physical_line_start(scanner, lexer, leading_columns);
