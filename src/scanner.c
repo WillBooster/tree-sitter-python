@@ -103,8 +103,10 @@ bool tree_sitter_python_external_scanner_scan(void *payload, TSLexer *lexer, con
     Scanner *scanner = (Scanner *)payload;
 
     bool error_recovery_mode = valid_symbols[STRING_CONTENT] && valid_symbols[INDENT];
-    // Merged parse states accept these tokens inside brackets too, where line ends and indentation have no meaning.
-    bool accepts_layout = error_recovery_mode || scanner->bracket_depth == 0;
+    // Merged parse states accept layout tokens inside brackets too, where line ends and indentation have no meaning. A
+    // state that accepts no closing bracket is outside brackets, even if error recovery left `bracket_depth` too high.
+    bool accepts_layout = error_recovery_mode || scanner->bracket_depth == 0 ||
+                          (!valid_symbols[CLOSE_PAREN] && !valid_symbols[CLOSE_BRACKET] && !valid_symbols[CLOSE_BRACE]);
     bool accepts_newline = accepts_layout && valid_symbols[NEWLINE];
     bool accepts_indent = accepts_layout && valid_symbols[INDENT];
     bool accepts_dedent = accepts_layout && valid_symbols[DEDENT];
@@ -378,7 +380,8 @@ bool tree_sitter_python_external_scanner_scan(void *payload, TSLexer *lexer, con
             }
         }
 
-        if (accepts_newline && (!error_recovery_mode || consumed_newline)) {
+        // An unclosed bracket ends with the input, so that recovery can close it.
+        if ((accepts_newline || (valid_symbols[NEWLINE] && at_eof(lexer))) && (!error_recovery_mode || consumed_newline)) {
             scanner->comment_only = false;
             if (first_comment_indent_length < (int32_t)*array_back(&scanner->indents)) {
                 scanner->pending_dedents = count_dedents(scanner, dedent_indent);

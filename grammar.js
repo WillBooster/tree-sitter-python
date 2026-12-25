@@ -81,8 +81,8 @@ module.exports = grammar({
     sym('line_continuation'),
   ],
 
-  // Expressions inside each kind of bracket and at the end of a line share their parse states. The scanner therefore
-  // ignores the validity of layout tokens inside brackets.
+  // The scanner may see these tokens as valid where the grammar does not accept them, so it must not rely on their
+  // validity alone: `accepts_layout` in src/scanner.c ignores the layout tokens inside brackets.
   mergeableExternals: () => [
     sym('_newline'),
     sym('_indent'),
