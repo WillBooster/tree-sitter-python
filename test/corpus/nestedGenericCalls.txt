@@ -15,80 +15,68 @@ following = 1
     (assignment
       (identifier)
       (type
-        (generic_type
+        (subscript
           (identifier)
-          (type_parameter
-            (type
+          (identifier)
+          (call
+            (subscript
+              (identifier)
               (identifier))
-            (type
-              (call
-                (subscript
-                  (identifier)
-                  (identifier))
-                (argument_list))))))))
+            (argument_list))))))
   (function_definition
     (identifier)
     (parameters
       (typed_parameter
         (identifier)
         (type
-          (generic_type
+          (subscript
             (identifier)
-            (type_parameter
-              (type
-                (call
-                  (subscript
-                    (identifier)
-                    (identifier))
-                  (argument_list
-                    (identifier)))))))))
+            (call
+              (subscript
+                (identifier)
+                (identifier))
+              (argument_list
+                (identifier)))))))
     (type
-      (generic_type
+      (subscript
         (identifier)
-        (type_parameter
-          (type
+        (attribute
+          (call
+            (subscript
+              (identifier)
+              (identifier))
+            (argument_list))
+          (identifier))))
+    (block
+      (pass_statement)))
+  (type_alias_statement
+    (identifier)
+    (type
+      (subscript
+        (identifier)
+        (subscript
+          (call
+            (subscript
+              (identifier)
+              (identifier))
+            (argument_list))
+          (identifier)))))
+  (expression_statement
+    (assignment
+      (identifier)
+      (type
+        (subscript
+          (identifier)
+          (call
             (attribute
               (call
                 (subscript
                   (identifier)
                   (identifier))
                 (argument_list))
-              (identifier))))))
-    (block
-      (pass_statement)))
-  (type_alias_statement
-    (type
-      (identifier))
-    (type
-      (generic_type
-        (identifier)
-        (type_parameter
-          (type
-            (subscript
-              (call
-                (subscript
-                  (identifier)
-                  (identifier))
-                (argument_list))
+              (identifier))
+            (argument_list
               (identifier)))))))
-  (expression_statement
-    (assignment
-      (identifier)
-      (type
-        (generic_type
-          (identifier)
-          (type_parameter
-            (type
-              (call
-                (attribute
-                  (call
-                    (subscript
-                      (identifier)
-                      (identifier))
-                    (argument_list))
-                  (identifier))
-                (argument_list
-                  (identifier)))))))))
   (expression_statement
     (assignment
       (identifier)

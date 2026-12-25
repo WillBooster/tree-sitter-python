@@ -1044,7 +1044,7 @@
         "required": false,
         "types": [
           {
-            "type": "type_parameter",
+            "type": "type_parameters",
             "named": true
           }
         ]
@@ -1206,21 +1206,6 @@
     }
   },
   {
-    "type": "constrained_type",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": true,
-      "required": true,
-      "types": [
-        {
-          "type": "type",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
     "type": "continue_statement",
     "named": true,
     "fields": {}
@@ -1290,46 +1275,6 @@
         "types": [
           {
             "type": "expression",
-            "named": true
-          }
-        ]
-      }
-    }
-  },
-  {
-    "type": "default_type_parameter",
-    "named": true,
-    "fields": {
-      "bound": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "type",
-            "named": true
-          }
-        ]
-      },
-      "name": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "identifier",
-            "named": true
-          }
-        ]
-      },
-      "value": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "list_splat",
-            "named": true
-          },
-          {
-            "type": "type",
             "named": true
           }
         ]
@@ -1924,7 +1869,7 @@
         "required": false,
         "types": [
           {
-            "type": "type_parameter",
+            "type": "type_parameters",
             "named": true
           }
         ]
@@ -1980,33 +1925,6 @@
         },
         {
           "type": "if_clause",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "generic_type",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": true,
-      "required": true,
-      "types": [
-        {
-          "type": "generic_type",
-          "named": true
-        },
-        {
-          "type": "identifier",
-          "named": true
-        },
-        {
-          "type": "member_type",
-          "named": true
-        },
-        {
-          "type": "type_parameter",
           "named": true
         }
       ]
@@ -2332,10 +2250,6 @@
         {
           "type": "list_splat",
           "named": true
-        },
-        {
-          "type": "type",
-          "named": true
         }
       ]
     }
@@ -2428,10 +2342,6 @@
         {
           "type": "primary_expression",
           "named": true
-        },
-        {
-          "type": "type",
-          "named": true
         }
       ]
     }
@@ -2479,29 +2389,6 @@
           }
         ]
       }
-    }
-  },
-  {
-    "type": "member_type",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": true,
-      "required": true,
-      "types": [
-        {
-          "type": "generic_type",
-          "named": true
-        },
-        {
-          "type": "identifier",
-          "named": true
-        },
-        {
-          "type": "member_type",
-          "named": true
-        }
-      ]
     }
   },
   {
@@ -2748,10 +2635,6 @@
           "named": true
         },
         {
-          "type": "type",
-          "named": true
-        },
-        {
           "type": "yield",
           "named": true
         }
@@ -2939,25 +2822,6 @@
     }
   },
   {
-    "type": "splat_type",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": false,
-      "required": true,
-      "types": [
-        {
-          "type": "primary_expression",
-          "named": true
-        },
-        {
-          "type": "type",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
     "type": "string",
     "named": true,
     "fields": {},
@@ -3086,10 +2950,6 @@
         {
           "type": "list_splat",
           "named": true
-        },
-        {
-          "type": "type",
-          "named": true
         }
       ]
     }
@@ -3138,19 +2998,7 @@
           "named": true
         },
         {
-          "type": "constrained_type",
-          "named": true
-        },
-        {
-          "type": "generic_type",
-          "named": true
-        },
-        {
           "type": "lambda",
-          "named": true
-        },
-        {
-          "type": "member_type",
           "named": true
         },
         {
@@ -3160,10 +3008,6 @@
         {
           "type": "primary_expression",
           "named": true
-        },
-        {
-          "type": "union_type",
-          "named": true
         }
       ]
     }
@@ -3172,17 +3016,27 @@
     "type": "type_alias_statement",
     "named": true,
     "fields": {
-      "left": {
+      "name": {
         "multiple": false,
         "required": true,
         "types": [
           {
-            "type": "type",
+            "type": "identifier",
             "named": true
           }
         ]
       },
-      "right": {
+      "type_parameters": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "type_parameters",
+            "named": true
+          }
+        ]
+      },
+      "value": {
         "multiple": false,
         "required": true,
         "types": [
@@ -3197,29 +3051,53 @@
   {
     "type": "type_parameter",
     "named": true,
+    "fields": {
+      "bound": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "type",
+            "named": true
+          }
+        ]
+      },
+      "default": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "list_splat",
+            "named": true
+          },
+          {
+            "type": "type",
+            "named": true
+          }
+        ]
+      },
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "type_parameters",
+    "named": true,
     "fields": {},
     "children": {
       "multiple": true,
       "required": true,
       "types": [
         {
-          "type": "default_type_parameter",
-          "named": true
-        },
-        {
-          "type": "named_expression",
-          "named": true
-        },
-        {
-          "type": "slice",
-          "named": true
-        },
-        {
-          "type": "splat_type",
-          "named": true
-        },
-        {
-          "type": "type",
+          "type": "type_parameter",
           "named": true
         }
       ]
@@ -3288,7 +3166,7 @@
         "required": true,
         "types": [
           {
-            "type": "splat_type",
+            "type": "list_splat",
             "named": true
           },
           {
@@ -3399,21 +3277,6 @@
         },
         {
           "type": "union_pattern",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "union_type",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": true,
-      "required": true,
-      "types": [
-        {
-          "type": "type",
           "named": true
         }
       ]
