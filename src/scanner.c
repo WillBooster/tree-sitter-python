@@ -83,6 +83,9 @@ static inline bool is_layout_extra(int32_t character) {
 static bool is_physical_line_start(Scanner *scanner, TSLexer *lexer, uint32_t leading_columns);
 static bool scan_ignored_line_breaks(Scanner *scanner, TSLexer *lexer);
 static bool scan_line_continuation(Scanner *scanner, TSLexer *lexer);
+static bool next_line_is_continuation(TSLexer *lexer);
+static void skip_layout(TSLexer *lexer);
+static bool is_layout(int32_t character);
 static bool skip_line_ending(TSLexer *lexer);
 static bool scan_format_specifier(TSLexer *lexer, bool multiline);
 static bool emit_bracket(Scanner *scanner, TSLexer *lexer, enum TokenType symbol);
@@ -452,10 +455,7 @@ static bool is_physical_line_start(Scanner *scanner, TSLexer *lexer, uint32_t le
 static bool scan_ignored_line_breaks(Scanner *scanner, TSLexer *lexer) {
     bool found_newline = false;
     for (;;) {
-        while (lexer->lookahead == ' ' || lexer->lookahead == '\t' || lexer->lookahead == '\f' ||
-               is_layout_extra(lexer->lookahead)) {
-            skip(lexer);
-        }
+        skip_layout(lexer);
         if (lexer->lookahead != '\n' && lexer->lookahead != '\r') {
             break;
         }
@@ -475,10 +475,7 @@ static bool scan_ignored_line_breaks(Scanner *scanner, TSLexer *lexer) {
 }
 
 static bool scan_line_continuation(Scanner *scanner, TSLexer *lexer) {
-    while (lexer->lookahead == ' ' || lexer->lookahead == '\t' || lexer->lookahead == '\f' ||
-               is_layout_extra(lexer->lookahead)) {
-        skip(lexer);
-    }
+    skip_layout(lexer);
     if (lexer->lookahead != '\\') {
         return false;
     }
@@ -498,9 +495,40 @@ static bool scan_line_continuation(Scanner *scanner, TSLexer *lexer) {
     }
     lexer->mark_end(lexer);
     lexer->result_symbol = LINE_CONTINUATION;
-    scanner->continuation_ready = false;
     scanner->line_start_column = line_feed ? 0 : lexer->get_column(lexer);
+    // Without this lookahead, each line of a run of continuations would scan the rest of the run again.
+    scanner->continuation_ready = next_line_is_continuation(lexer);
     return true;
+}
+
+// `skip` would move the start of the token that `mark_end` has already ended.
+static bool next_line_is_continuation(TSLexer *lexer) {
+    while (is_layout(lexer->lookahead)) {
+        advance(lexer);
+    }
+    if (lexer->lookahead != '\\') {
+        return false;
+    }
+    advance(lexer);
+    if (lexer->lookahead != '\n' && lexer->lookahead != '\r') {
+        return false;
+    }
+    bool carriage_return = lexer->lookahead == '\r';
+    advance(lexer);
+    if (carriage_return && lexer->lookahead == '\n') {
+        advance(lexer);
+    }
+    return !at_eof(lexer);
+}
+
+static void skip_layout(TSLexer *lexer) {
+    while (is_layout(lexer->lookahead)) {
+        skip(lexer);
+    }
+}
+
+static bool is_layout(int32_t character) {
+    return character == ' ' || character == '\t' || character == '\f' || is_layout_extra(character);
 }
 
 static bool skip_line_ending(TSLexer *lexer) {

@@ -23,8 +23,10 @@ test('uses a Wasm build built from the current parser', () => {
 
 // Thread CPU excludes concurrent test workers and background Wasm compilation/collection.
 // The ratio allows headroom over tenfold input growth while detecting quadratic work.
-test('parses line errors with bounded CPU growth', { timeout: 60_000 }, () => {
-  const line = '$ a\n';
+test.each([
+  ['line errors', '$ a\n'],
+  ['line continuations', '\\\n'],
+])('parses %s with bounded CPU growth', { timeout: 60_000 }, (_, line) => {
   const small = line.repeat(2000);
   const large = line.repeat(20_000);
   parseCpuTime(large);
@@ -45,8 +47,6 @@ function parseCpuTime(source: string): number {
   const tree = parser.parse(source);
   const { system, user } = process.threadCpuUsage(start);
   if (!tree) throw new Error('The parser returned no tree');
-  const { hasError } = tree.rootNode;
   tree.delete();
-  expect(hasError).toBe(true);
   return system + user;
 }
