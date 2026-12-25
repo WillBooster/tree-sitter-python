@@ -43,22 +43,11 @@ module.exports = grammar({
   extras: ($) => [$.comment, /[ \t\f\uFEFF\u2060\u200B]/, sym('line_continuation'), sym('_line_break')],
 
   conflicts: ($) => [
-    [$.primary_expression, $.pattern],
-    [$.pattern, $.primary_expression, $._single_assignment_target],
-    [$.tuple, $.tuple_pattern],
-    [$.list, $.list_pattern],
     [$.with_item, $.tuple],
     [$.match_statement, $.primary_expression],
   ],
 
-  supertypes: ($) => [
-    $._simple_statement,
-    $._compound_statement,
-    $.expression,
-    $.primary_expression,
-    $.pattern,
-    $.parameter,
-  ],
+  supertypes: ($) => [$._simple_statement, $._compound_statement, $.expression, $.primary_expression, $.parameter],
 
   externals: () => [
     sym('_newline'),
@@ -89,7 +78,6 @@ module.exports = grammar({
     $._compound_statement,
     $._suite,
     $._expressions,
-    $._left_hand_side,
     $.keyword_identifier,
     $._type_parameter_name,
   ],
@@ -190,14 +178,7 @@ module.exports = grammar({
 
     assert_statement: ($) => seq('assert', commaSep1($.expression)),
 
-    expression_statement: ($) =>
-      choice(
-        $.expression,
-        seq(choice($.expression, $.list_splat), ',', optional($._collection_elements)),
-        $.assignment,
-        $.augmented_assignment,
-        $.yield
-      ),
+    expression_statement: ($) => choice($._expressions, $.assignment, $.augmented_assignment, $.yield),
 
     named_expression: ($) => seq(field('name', $._named_expression_lhs), ':=', field('value', $.expression)),
 
@@ -269,7 +250,7 @@ module.exports = grammar({
       seq(
         optional('async'),
         'for',
-        field('left', $._left_hand_side),
+        field('left', $._targets),
         'in',
         field('right', $._expressions),
         ':',
@@ -407,8 +388,7 @@ module.exports = grammar({
 
     block: ($) => seq(sym('_indent'), repeat1($._statement), sym('_dedent')),
 
-    expression_list: ($) =>
-      prec.dynamic(1, prec.right(seq(choice($.expression, $.list_splat), ',', optional($._collection_elements)))),
+    expression_list: ($) => seq(choice($.expression, $.list_splat), ',', optional($._collection_elements)),
 
     dotted_name: ($) => prec(1, sep1($.identifier, '.')),
 
@@ -421,8 +401,8 @@ module.exports = grammar({
           $.class_pattern,
           $.splat_pattern,
           $.union_pattern,
-          alias($._list_pattern, $.list_pattern),
-          alias($._tuple_pattern, $.tuple_pattern),
+          $.list_pattern,
+          $.tuple_pattern,
           $.dict_pattern,
           $.string,
           $.concatenated_string,
@@ -440,9 +420,9 @@ module.exports = grammar({
 
     union_pattern: ($) => prec.right(seq($._simple_pattern, repeat1(prec.left(seq('|', $._simple_pattern))))),
 
-    _list_pattern: ($) => seq('[', optional(seq(commaSep1($.case_pattern), optional(','))), ']'),
+    list_pattern: ($) => seq('[', optional(seq(commaSep1($.case_pattern), optional(','))), ']'),
 
-    _tuple_pattern: ($) => seq('(', optional(seq(commaSep1($.case_pattern), optional(','))), ')'),
+    tuple_pattern: ($) => seq('(', optional(seq(commaSep1($.case_pattern), optional(','))), ')'),
 
     dict_pattern: ($) =>
       seq('{', optional(seq(commaSep1(choice($._key_value_pattern, $.splat_pattern)), optional(','))), '}'),
@@ -475,26 +455,6 @@ module.exports = grammar({
         $.positional_separator,
         $.dictionary_splat_pattern
       ),
-
-    pattern: ($) =>
-      choice($.identifier, $.keyword_identifier, $.subscript, $.attribute, $.tuple_pattern, $.list_pattern),
-
-    _starred_target: ($) => alias($._starred_assignment_target, $.list_splat_pattern),
-
-    _starred_assignment_target: ($) => seq('*', $.pattern),
-
-    _target_sequence: ($) =>
-      seq(
-        choice(
-          seq(commaSep1($.pattern), optional(seq(',', $._starred_target, repeat(seq(',', $.pattern))))),
-          seq($._starred_target, repeat(seq(',', $.pattern)))
-        ),
-        optional(',')
-      ),
-
-    tuple_pattern: ($) => seq('(', optional(choice($.pattern, $._comma_separated_targets)), ')'),
-
-    list_pattern: ($) => seq('[', optional($._target_sequence), ']'),
 
     default_parameter: ($) => seq(field('name', $.identifier), '=', field('value', $.expression)),
 
@@ -659,65 +619,31 @@ module.exports = grammar({
       ),
 
     assignment: ($) =>
-      choice(
-        $._plain_assignment,
-        seq(
-          field('left', $._single_assignment_target),
-          ':',
-          field('type', $.type),
-          optional(seq('=', field('right', $._right_hand_side)))
+      seq(
+        field('left', $._expressions),
+        choice(
+          seq('=', field('right', $._right_hand_side)),
+          seq(':', field('type', $.type), optional(seq('=', field('right', $._right_hand_side))))
         )
       ),
 
-    _plain_assignment: ($) =>
-      seq(
-        field('left', $._left_hand_side),
-        '=',
-        field('right', choice($._right_hand_side, alias($._plain_assignment, $.assignment)))
-      ),
+    _targets: ($) => choice($.primary_expression, alias($._target_list, $.expression_list)),
 
-    _single_assignment_target: ($) =>
-      choice(
-        $.identifier,
-        $.keyword_identifier,
-        $.subscript,
-        $.attribute,
-        alias($._grouped_assignment_target, $.tuple_pattern)
-      ),
+    _target_list: ($) => seq($._target, ',', optional(seq(commaSep1($._target), optional(',')))),
 
-    _grouped_assignment_target: ($) => seq('(', $._single_assignment_target, ')'),
+    _target: ($) => choice($.primary_expression, $.list_splat),
 
     augmented_assignment: ($) =>
       seq(
-        field('left', $._single_assignment_target),
+        field('left', $._expressions),
         field('operator', choice('+=', '-=', '*=', '/=', '@=', '//=', '%=', '**=', '>>=', '<<=', '&=', '^=', '|=')),
         field('right', $._right_hand_side)
       ),
 
-    _left_hand_side: ($) => choice($.pattern, $.pattern_list),
-
-    pattern_list: ($) => $._comma_separated_targets,
-
-    _comma_separated_targets: ($) =>
-      choice(
-        seq($.pattern, ',', optional($._target_sequence)),
-        seq($._starred_target, ',', optional(seq(commaSep1($.pattern), optional(','))))
-      ),
-
-    _right_hand_side: ($) => choice($._assignment_values, $.yield),
-
-    _assignment_values: ($) =>
-      choice($._expression_without_named_expression, alias($._assignment_value_list, $.expression_list)),
-
-    _assignment_value_list: ($) =>
-      seq($._assignment_value, ',', optional(seq(commaSep1($._assignment_value), optional(',')))),
-
-    _assignment_value: ($) => choice($._expression_without_named_expression, $.list_splat),
+    _right_hand_side: ($) => choice($._expressions, $.yield, $.assignment),
 
     yield: ($) =>
-      prec.right(
-        seq('yield', choice(seq('from', $._expression_without_named_expression), optional($._assignment_values)))
-      ),
+      prec.right(seq('yield', choice(seq('from', $._expression_without_named_expression), optional($._expressions)))),
 
     attribute: ($) =>
       prec(PREC.call, seq(field('object', $.primary_expression), '.', field('attribute', $.identifier))),
@@ -805,7 +731,7 @@ module.exports = grammar({
         seq(
           optional('async'),
           'for',
-          field('left', $._left_hand_side),
+          field('left', $._targets),
           'in',
           field('right', commaSep1($._expression_within_for_in_clause)),
           optional(',')
@@ -845,7 +771,7 @@ module.exports = grammar({
         '}'
       ),
 
-    _f_expression: ($) => choice($.expression, $.expression_list, $.yield),
+    _f_expression: ($) => choice($._expressions, $.yield),
 
     escape_sequence: () =>
       token.immediate(

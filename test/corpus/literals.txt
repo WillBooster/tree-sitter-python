@@ -854,7 +854,7 @@ List comprehensions
         (identifier)
         (identifier))
       (for_in_clause
-        (tuple_pattern
+        (tuple
           (identifier)
           (identifier))
         (identifier))))
@@ -970,7 +970,7 @@ Dictionary comprehensions
         (identifier)
         (identifier))
       (for_in_clause
-        (pattern_list
+        (expression_list
           (identifier)
           (identifier))
         (identifier))))
@@ -1024,7 +1024,7 @@ Set comprehensions
           (identifier))
         (identifier))
       (for_in_clause
-        (pattern_list
+        (expression_list
           (identifier)
           (identifier)
           (identifier))
@@ -1087,7 +1087,7 @@ dict((a, b) for a, b in d)
           (identifier))
         (identifier))
       (for_in_clause
-        (pattern_list
+        (expression_list
           (identifier)
           (identifier)
           (identifier))
@@ -1100,7 +1100,7 @@ dict((a, b) for a, b in d)
           (identifier)
           (identifier))
         (for_in_clause
-          (pattern_list
+          (expression_list
             (identifier)
             (identifier))
           (identifier)))))

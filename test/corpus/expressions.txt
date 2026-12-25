@@ -663,7 +663,7 @@ a, *b.c = d
       (integer)))
   (expression_statement
     (assignment
-      (pattern_list
+      (expression_list
         (identifier)
         (identifier))
       (expression_list
@@ -671,9 +671,9 @@ a, *b.c = d
         (integer))))
   (expression_statement
     (assignment
-      (pattern_list
+      (expression_list
         (identifier)
-        (list_splat_pattern
+        (list_splat
           (identifier)))
       (expression_list
         (integer)
@@ -681,7 +681,7 @@ a, *b.c = d
         (integer))))
   (expression_statement
     (assignment
-      (pattern_list
+      (expression_list
         (identifier))
       (expression_list
         (integer)
@@ -696,9 +696,9 @@ a, *b.c = d
         (identifier))))
   (expression_statement
     (assignment
-      (pattern_list
+      (expression_list
         (identifier)
-        (list_splat_pattern
+        (list_splat
           (attribute
             (identifier)
             (identifier))))
@@ -1133,7 +1133,7 @@ w, x, y, z = 0, *a, c
 (module
   (expression_statement
     (assignment
-      (pattern_list
+      (expression_list
         (identifier)
         (identifier))
       (expression_list
@@ -1143,7 +1143,7 @@ w, x, y, z = 0, *a, c
         (integer))))
   (expression_statement
     (assignment
-      (pattern_list
+      (expression_list
         (identifier)
         (identifier)
         (identifier)
@@ -1219,12 +1219,14 @@ def unpack(xs):
 
 (module
   (expression_statement
-    (list_splat
-      (identifier)))
+    (expression_list
+      (list_splat
+        (identifier))))
   (expression_statement
-    (identifier)
-    (list_splat
-      (identifier)))
+    (expression_list
+      (identifier)
+      (list_splat
+        (identifier))))
   (expression_statement
     (assignment
       (identifier)
