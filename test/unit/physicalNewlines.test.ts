@@ -74,6 +74,32 @@ test('distinguishes physical newlines from joined logical lines without losing f
   }
 });
 
+test('keeps statements in their suites when a tab follows spaces up to the next eight-column stop', async () => {
+  await Parser.init();
+  const language = await Language.load(path.resolve(import.meta.dirname, '../../tree-sitter-python.wasm'));
+  const parser = new Parser().setLanguage(language);
+  try {
+    for (const source of [
+      'def pick():\n    \tif ready:\n         return 1\n    \treturn 0\n',
+      'def pick():\n    if ready:\n       \t\tvalue = 1\n\t        return value\n    return 0\n',
+    ]) {
+      const tree = parser.parse(source)!;
+      try {
+        expect(tree.rootNode.hasError, source).toBe(false);
+        const returns = tree.rootNode.descendantsOfType('return_statement');
+        expect(
+          returns.map((node) => node.parent?.parent?.type),
+          source
+        ).toEqual(['if_statement', 'function_definition']);
+      } finally {
+        tree.delete();
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});
+
 test('reads physical blank and comment lines with bounded input work', async () => {
   await Parser.init();
   const language = await Language.load(path.resolve(import.meta.dirname, '../../tree-sitter-python.wasm'));
