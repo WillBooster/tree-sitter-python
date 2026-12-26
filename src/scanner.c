@@ -60,6 +60,7 @@ enum {
     STATE_HAS_CODE_INDENT = 1u << 8, STATE_HAS_LINE_START_COLUMN = 1u << 9,
     STATE_WIDE_LINE_START_COLUMN = 1u << 10, STATE_HAS_DELIMITERS = 1u << 11,
     STATE_WIDE_PENDING_DEDENTS = 1u << 12, STATE_WIDE_CODE_INDENT = 1u << 13,
+    TAB_WIDTH = 8,
     // The limit of CPython's tokenizer
     MAX_BRACKET_DEPTH = 200, BRACKETS_PER_BYTE = 4, MAX_UNCLOSED_BRACKETS = 16,
 };
@@ -293,7 +294,7 @@ bool tree_sitter_python_external_scanner_scan(void *payload, TSLexer *lexer, con
             skip(lexer);
         } else if (lexer->lookahead == '\t') {
             if (!consumed_newline && !found_line_continuation) leading_columns++;
-            indent_length += 8;
+            indent_length += TAB_WIDTH - indent_length % TAB_WIDTH;
             skip(lexer);
         } else if (is_layout_extra(lexer->lookahead)) {
             if (!consumed_newline && !found_line_continuation) leading_columns++;

@@ -56,6 +56,9 @@ export TREE_SITTER_LIBDIR=$PWD/.tmp/tree-sitter-lib
 clone cpython https://github.com/python/cpython c6c060843b7635b5a1f82e0983d803eb0d185b5d # Python-2.0
 # Web frameworks
 clone django https://github.com/django/django dab0a5c47f159eb58472110dcbc10bd4a9b01adb # BSD-3-Clause
+# A tab after four spaces reaches the same column as the next line's eight spaces.
+clone django-tab-stop https://github.com/django/django b1eea1af4041989e40b9102d05e836c97f223409 \
+  '/django/contrib/humanize/templatetags/humanize.py' # BSD-3-Clause
 clone flask https://github.com/pallets/flask d086db856be187255b8ec61ef409357393020f32 # BSD-3-Clause
 # Typed web services and data validation
 clone fastapi https://github.com/fastapi/fastapi 8e36534d99c08c75ee1cbaa76c2e902235bfe402 '/fastapi/**/*.py' # MIT
