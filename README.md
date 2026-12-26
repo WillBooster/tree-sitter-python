@@ -31,7 +31,7 @@ recovery produces may change; such changes are released as new major versions.
 
 The npm package ships `tree-sitter-python.wasm` for
 [@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter), which runs in Node.js, Bun,
-browsers, and Cloudflare Workers. Package peer dependencies require `@willbooster/web-tree-sitter` `^33.4.0 || ^36.0.3 || ^38.0.0 || ^52.0.2 || ^53.0.0 || ^54.0.0 || ^56.0.0`.
+browsers, and Cloudflare Workers. Package peer dependencies require `@willbooster/web-tree-sitter` `^33.4.0 || ^36.0.3 || ^38.0.0 || ^52.0.2 || >=53.0.0`.
 
 In Node.js and Bun, load the grammar from its path:
 
