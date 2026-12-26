@@ -5715,11 +5715,10 @@
   "inline": [
     "_simple_statement",
     "_compound_statement",
-    "keyword_identifier"
+    "keyword_identifier",
+    "_real_number"
   ],
   "supertypes": [
-    "_simple_statement",
-    "_compound_statement",
     "expression",
     "primary_expression",
     "parameter"

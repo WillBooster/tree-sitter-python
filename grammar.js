@@ -56,7 +56,7 @@ module.exports = grammar({
     [$.match_statement, $.primary_expression],
   ],
 
-  supertypes: ($) => [$._simple_statement, $._compound_statement, $.expression, $.primary_expression, $.parameter],
+  supertypes: ($) => [$.expression, $.primary_expression, $.parameter],
 
   externals: () => [
     sym('_newline'),
@@ -94,7 +94,7 @@ module.exports = grammar({
     sym('_close_brace'),
   ],
 
-  inline: ($) => [$._simple_statement, $._compound_statement, $.keyword_identifier],
+  inline: ($) => [$._simple_statement, $._compound_statement, $.keyword_identifier, $._real_number],
 
   reserved: {
     global: () => [
