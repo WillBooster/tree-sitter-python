@@ -256,10 +256,14 @@ bool tree_sitter_python_external_scanner_scan(void *payload, TSLexer *lexer, con
         }
     }
 
-    bool at_line_start = scanner->bracket_depth == 0 && !scanner->comment_only && !valid_symbols[NEWLINE] && !valid_symbols[INDENT] &&
-                         !valid_symbols[DEDENT] && (lexer->lookahead == '\n' || lexer->lookahead == '\r') &&
+    // Merged states can offer DEDENT at module scope. Looking ahead through comments there can rescan
+    // the rest of the file at every line continuation.
+    const bool can_dedent = valid_symbols[DEDENT] && scanner->indents.size > 1;
+    const bool can_end_line = valid_symbols[NEWLINE] || valid_symbols[INDENT] || can_dedent;
+    bool at_line_start = scanner->bracket_depth == 0 && !scanner->comment_only && !can_end_line &&
+                         (lexer->lookahead == '\n' || lexer->lookahead == '\r') &&
                          is_physical_line_start(scanner, lexer, 0);
-    if (valid_symbols[LINE_BREAK] && !valid_symbols[NEWLINE] && !valid_symbols[INDENT] && !valid_symbols[DEDENT] &&
+    if (valid_symbols[LINE_BREAK] && !can_end_line &&
         !valid_symbols[STRING_CONTENT] && (scanner->bracket_depth > 0 || scanner->comment_only || (at_line_start && scanner->indents.size == 1)) &&
         scan_ignored_line_breaks(scanner, lexer)) {
         return true;
@@ -308,8 +312,7 @@ bool tree_sitter_python_external_scanner_scan(void *payload, TSLexer *lexer, con
             lexer->result_symbol = COMMENT;
             scanner->comment_only = true;
             return true;
-        } else if (lexer->lookahead == '#' && (valid_symbols[INDENT] || valid_symbols[DEDENT] ||
-                                               valid_symbols[NEWLINE] || valid_symbols[EXCEPT])) {
+        } else if (lexer->lookahead == '#' && (can_end_line || valid_symbols[EXCEPT])) {
             if (!found_end_of_line) {
                 if (found_line_continuation) {
                     break;
@@ -375,11 +378,8 @@ bool tree_sitter_python_external_scanner_scan(void *payload, TSLexer *lexer, con
                 return true;
             }
 
-            if (valid_symbols[DEDENT] && !error_recovery_mode && indent_length < current_indent_length && !scanner->inside_interpolated_string &&
-
-                // Wait to create a dedent token until we've consumed any
-                // comments
-                // whose indentation matches the current block.
+            if (can_dedent && !error_recovery_mode && indent_length < current_indent_length &&
+                !scanner->inside_interpolated_string &&
                 first_comment_indent_length < (int32_t)current_indent_length) {
                 array_pop(&scanner->indents);
                 truncate_brackets(scanner, 0);
