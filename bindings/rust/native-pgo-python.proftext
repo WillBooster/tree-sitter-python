@@ -4,9 +4,9 @@ scanner.c:_array__grow
 # Num Counters:
 4
 # Counter Values:
-535630
-79
-79
+1818973
+916
+916
 0
 
 scanner.c:_array__reserve
@@ -15,8 +15,8 @@ scanner.c:_array__reserve
 # Num Counters:
 3
 # Counter Values:
-17214
-159
+82423
+1863
 0
 
 scanner.c:advance
@@ -25,7 +25,22 @@ scanner.c:advance
 # Num Counters:
 1
 # Counter Values:
-576814
+2315227
+
+scanner.c:advance_continuation
+# Func Hash:
+1658660703381055961
+# Num Counters:
+8
+# Counter Values:
+60
+30
+0
+0
+0
+0
+0
+0
 
 scanner.c:at_eof
 # Func Hash:
@@ -33,9 +48,42 @@ scanner.c:at_eof
 # Num Counters:
 3
 # Counter Values:
-195578
-169
-169
+876175
+1872
+1872
+
+scanner.c:blank_lines_precede_continuation
+# Func Hash:
+153804993624
+# Num Counters:
+6
+# Counter Values:
+30
+534
+30
+30
+30
+30
+
+scanner.c:bracket_bytes
+# Func Hash:
+24
+# Num Counters:
+1
+# Counter Values:
+1410902
+
+scanner.c:close_bracket
+# Func Hash:
+18108466655845139806
+# Num Counters:
+5
+# Counter Values:
+69005
+69005
+69005
+69005
+69005
 
 scanner.c:count_dedents
 # Func Hash:
@@ -43,28 +91,26 @@ scanner.c:count_dedents
 # Num Counters:
 5
 # Counter Values:
-15960
-8213
-22347
-8213
+64211
+23663
+71876
+23663
 0
 
 scanner.c:deserialize_context
 # Func Hash:
-12860767364221024366
+5179461474218148933
 # Num Counters:
-10
+8
 # Counter Values:
-242039
-17055
+1028503
+103029
 0
-8172
+23663
+22469
+495550
 0
-0
-0
-84172
-0
-17055
+80560
 
 scanner.c:deserialize_delimiters
 # Func Hash:
@@ -72,10 +118,10 @@ scanner.c:deserialize_delimiters
 # Num Counters:
 4
 # Counter Values:
-17055
+80560
 0
 0
-17055
+80560
 
 scanner.c:deserialize_indents
 # Func Hash:
@@ -83,8 +129,8 @@ scanner.c:deserialize_indents
 # Num Counters:
 8
 # Counter Values:
-242039
-520579
+1028503
+1761928
 0
 0
 0
@@ -94,28 +140,26 @@ scanner.c:deserialize_indents
 
 scanner.c:emit_bracket
 # Func Hash:
-2286292694360428194
+9892388113411637421
 # Num Counters:
 7
 # Counter Values:
-32209
-15850
-17147
-16359
-19435
-17147
-16359
+138010
+69005
+74532
+69005
+87113
+74532
+0
 
 scanner.c:end_character
 # Func Hash:
-6345549
+1549
 # Num Counters:
-4
+2
 # Counter Values:
-83259
-9314
-12237
-0
+69992
+14069
 
 scanner.c:is_bytes
 # Func Hash:
@@ -123,7 +167,7 @@ scanner.c:is_bytes
 # Num Counters:
 1
 # Counter Values:
-606
+2365
 
 scanner.c:is_format
 # Func Hash:
@@ -131,7 +175,21 @@ scanner.c:is_format
 # Num Counters:
 1
 # Counter Values:
-8197
+39531
+
+scanner.c:is_layout
+# Func Hash:
+1665629288415
+# Num Counters:
+7
+# Counter Values:
+2442767
+720340
+720340
+720340
+720340
+720340
+720340
 
 scanner.c:is_layout_extra
 # Func Hash:
@@ -139,7 +197,7 @@ scanner.c:is_layout_extra
 # Num Counters:
 6
 # Counter Values:
-343381
+1614238
 0
 0
 0
@@ -152,9 +210,9 @@ scanner.c:is_physical_line_start
 # Num Counters:
 3
 # Counter Values:
-12065
-12056
-3649
+31802
+31788
+7978
 
 scanner.c:is_raw
 # Func Hash:
@@ -162,7 +220,7 @@ scanner.c:is_raw
 # Num Counters:
 1
 # Counter Values:
-722
+2820
 
 scanner.c:is_triple
 # Func Hash:
@@ -170,7 +228,27 @@ scanner.c:is_triple
 # Num Counters:
 1
 # Counter Values:
-19102
+92791
+
+scanner.c:open_bracket
+# Func Hash:
+175973905
+# Num Counters:
+2
+# Counter Values:
+69005
+0
+
+scanner.c:read_compact_u16
+# Func Hash:
+188083722055656536
+# Num Counters:
+4
+# Counter Values:
+46132
+0
+0
+0
 
 scanner.c:read_compact_u32
 # Func Hash:
@@ -178,7 +256,7 @@ scanner.c:read_compact_u32
 # Num Counters:
 4
 # Counter Values:
-84172
+0
 0
 0
 0
@@ -189,16 +267,16 @@ scanner.c:scan_bracket
 # Num Counters:
 10
 # Counter Values:
-170764
-31687
-12774
-12952
-2288
-2625
-260
-788
-139077
-6
+787825
+135709
+50897
+50897
+12581
+12581
+3226
+5527
+652116
+0
 
 scanner.c:scan_format_specifier
 # Func Hash:
@@ -206,25 +284,21 @@ scanner.c:scan_format_specifier
 # Num Counters:
 28
 # Counter Values:
-22
+74
 0
 0
 0
-29
-29
-29
-29
-51
-29
-51
-51
-29
+104
+104
+104
+104
+178
+104
+178
+178
+104
 0
-29
-0
-0
-0
-0
+104
 0
 0
 0
@@ -233,52 +307,36 @@ scanner.c:scan_format_specifier
 0
 0
 0
-11
+0
+0
+0
+0
+37
 
 scanner.c:scan_ignored_line_breaks
 # Func Hash:
-3041022686275537460
+11128652720821256029
 # Num Counters:
-14
+8
 # Counter Values:
-100940
-136718
-335163
-136718
-136718
-136718
-136718
-136718
-136718
-100940
-100940
-100940
-35778
-70605
+543801
+720280
+543801
+543801
+543801
+176479
+394302
+141098
 
 scanner.c:scan_line_continuation
 # Func Hash:
-2717931418215040316
+715420406616
 # Num Counters:
-17
+3
 # Counter Values:
-28
-24
-28
-28
-28
-28
-28
-28
+30
 0
-0
-0
-0
-0
-0
-0
-0
-28
+30
 
 scanner.c:serialize_indents
 # Func Hash:
@@ -286,13 +344,13 @@ scanner.c:serialize_indents
 # Num Counters:
 9
 # Counter Values:
-116317
-251461
+485019
+838291
 0
-251461
+838291
 0
 0
-251461
+838291
 0
 0
 
@@ -302,7 +360,16 @@ scanner.c:skip
 # Num Counters:
 1
 # Counter Values:
-1260961
+3862764
+
+scanner.c:skip_layout
+# Func Hash:
+145
+# Num Counters:
+2
+# Counter Values:
+720310
+1721893
 
 scanner.c:skip_line_ending
 # Func Hash:
@@ -310,9 +377,26 @@ scanner.c:skip_line_ending
 # Num Counters:
 4
 # Counter Values:
-73683
+301043
 0
 0
+0
+
+scanner.c:truncate_brackets
+# Func Hash:
+0
+# Num Counters:
+1
+# Counter Values:
+69028
+
+scanner.c:write_compact_u16
+# Func Hash:
+175187032
+# Num Counters:
+2
+# Counter Values:
+46132
 0
 
 scanner.c:write_compact_u32
@@ -321,7 +405,7 @@ scanner.c:write_compact_u32
 # Num Counters:
 2
 # Counter Values:
-36520
+0
 0
 
 tree_sitter_python
@@ -338,7 +422,7 @@ tree_sitter_python_external_scanner_create
 # Num Counters:
 1
 # Counter Values:
-80
+947
 
 tree_sitter_python_external_scanner_deserialize
 # Func Hash:
@@ -346,8 +430,8 @@ tree_sitter_python_external_scanner_deserialize
 # Num Counters:
 3
 # Counter Values:
-253235
-11196
+1132681
+104178
 0
 
 tree_sitter_python_external_scanner_destroy
@@ -356,154 +440,150 @@ tree_sitter_python_external_scanner_destroy
 # Num Counters:
 5
 # Counter Values:
-80
+947
 0
-80
+947
 0
-79
+916
 
 tree_sitter_python_external_scanner_scan
 # Func Hash:
-3302211543035190703
+9207319412633023457
 # Num Counters:
-248
+253
 # Counter Values:
-253155
-15255
-80
-22
-102
-22
-22
+1131734
+72307
+0
+74
+74
+74
+74
 0
 0
 0
-22
-22
-22
-11
-8172
-8172
-24533
-24533
-24533
-24533
-24533
-28
-28
-28
-28
-28
-572
-572
-572
-15175
-15255
-15175
-14618
-14603
+74
+74
+74
+37
+23663
+23663
+89822
+89852
+89822
+89852
+89852
+1018212
+1018182
+30
+30
+30
+30
+30
+2456
+2456
+2456
+72307
+72307
+72307
+69904
+69851
 0
-534
-6
-531
-3
-3
-3
-3
-528
-528
-14641
-14641
-14641
-14721
-14641
+2315
+14
+2303
+12
+12
+2
+2
+2301
+2301
+69992
+69992
+69992
+69992
+69992
 0
-340492
-411
-715
-411
-339931
-339777
-340492
-339931
-722
-116
-5
-116
-111
-0
-0
-0
-24
-0
-24
-24
-24
-24
-13624
-2875
-2275
-2270
-1135
-5051
-0
-5456
-0
-320279
-320279
-80
-0
-63732
-77231
-63732
-85518
-77231
-127140
-85518
-130789
-127140
-63652
-63652
-5802
-76407
-5802
-140139
-140139
-140139
-155327
-140139
-163614
-155327
-205236
-163614
-63732
-65692
-63732
-0
-0
-128829
-127140
-199434
-128829
-744268
-30704
-713564
-713564
-8217
-23018
-8217
-24707
-23018
-24707
-24707
-506929
-252720
-253218
-252720
+1660462
+1605
+3716
+1605
+1657802
+1656746
+1660462
+1657802
+2820
+455
+39
+451
+416
 0
 0
 0
+26
 0
+26
+26
+26
+26
+66022
+17687
+15794
+15783
+7891
+22868
+0
+26695
+0
+1563320
+1563320
+68945
+50610
+759589
+708979
+783453
+759589
+1
+1
+255031
+487866
+255031
+495843
+487866
+255030
+255030
+59677
+453949
+59677
+708979
+708979
+708979
+945875
+708979
+255031
+258947
+255031
+1
+1
+491926
+487865
+886198
+491926
+2462977
+116864
+2346113
+2346113
+23667
+85761
+23667
+89822
+85761
+89822
+89822
+1452215
+785895
+786429
+785895
 0
 0
 0
@@ -512,126 +592,135 @@ tree_sitter_python_external_scanner_scan
 0
 0
 0
-3649
-3740
-3649
-3740
-3740
-3935
-3740
-3935
-3935
-11113
-3935
-11217
-11113
-180856
-180856
-180856
-184505
-180856
-7459
-7568
-109
-109
-2617
-109
-6273
-2617
-286
-0
-2530
-345134
-345134
-345134
-352307
-345134
-7173
-28
-28
-28
-28
-28
 0
 0
 0
-169
-32
-24787
-24787
 0
-8141
-8141
-8141
-8221
-8141
+7977
+8104
+7977
+8104
+8104
+8521
+8104
+8521
+8521
+17901
+8521
+20563
+17901
+401870
+401870
+401870
+409847
+401870
+9924
+12586
+2662
+2662
+544
 0
-19
-27
-19
-27
-27
-1689
-27
-1769
-1689
-14797
-14797
-80
+5901
+1710
+387583
+387583
+387583
+395253
+387583
+7670
+30
 0
-14271
 0
-28
-28
-28
-28
-28
-1670
-1670
-1670
-1750
-1670
-1670
-1670
-1670
-80
-31681
-68618
-139083
-68618
-84935
-6524
-81262
-78411
-6808
-1353
-68538
 0
-6910
-65637
-61708
-2981
-1347
-1135
-6910
 0
-12611
+30
+30
+30
+30
+0
+0
+0
+0
+0
+0
+1872
+5901
+5901
+5901
+42
+90769
+90769
+0
+23686
+23686
+23686
+23686
+23686
+0
+23
+41
+23
+41
+41
+4061
+41
+4061
+4061
+62075
+62075
+0
+0
+60150
+0
+30
+30
+30
+30
+30
+4038
+4038
+4038
+4038
+4038
+4038
+4038
+4038
+0
+135709
+297972
+652116
+297972
+364690
+28240
+347403
+336450
+28514
+3710
+297025
+33359
+291215
+264613
+6757
+8330
+7892
+0
+47807
 
 tree_sitter_python_external_scanner_serialize
 # Func Hash:
-3409207215765126254
+165896831093833622
 # Num Counters:
 12
 # Counter Values:
-120178
+510553
 0
-3861
-41750
-3861
-15539
-15539
-8204
+25534
+144884
+25534
+96117
+96117
+23663
+22469
+209901
 0
-36520
-0
-15539
+73648
