@@ -5716,7 +5716,9 @@
     "_simple_statement",
     "_compound_statement",
     "keyword_identifier",
-    "_real_number"
+    "_real_number",
+    "_type_or_unpacking",
+    "_f_expression"
   ],
   "supertypes": [
     "expression",
@@ -5724,6 +5726,7 @@
     "parameter"
   ],
   "mergeable_externals": [
+    "_dedent",
     "string_start",
     "_open_paren",
     "_close_paren",

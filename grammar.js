@@ -81,10 +81,9 @@ module.exports = grammar({
     sym('line_continuation'),
   ],
 
-  // Listing the layout tokens as well would shrink the Wasm by another 10 KB, but the scanner relies on their validity: it
-  // tells the end of a statement from a line break after a bracket that error recovery left open by `_newline`, and reads
-  // past a run of comments, once for each of them, where `_indent` or `_dedent` is valid.
+  // Keep _newline separate so error recovery can end a statement even after an unmatched opening bracket.
   mergeableExternals: () => [
+    sym('_dedent'),
     sym('string_start'),
     sym('_open_paren'),
     sym('_close_paren'),
@@ -94,7 +93,14 @@ module.exports = grammar({
     sym('_close_brace'),
   ],
 
-  inline: ($) => [$._simple_statement, $._compound_statement, $.keyword_identifier, $._real_number],
+  inline: ($) => [
+    $._simple_statement,
+    $._compound_statement,
+    $.keyword_identifier,
+    $._real_number,
+    $._type_or_unpacking,
+    $._f_expression,
+  ],
 
   reserved: {
     global: () => [
