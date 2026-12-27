@@ -97,7 +97,7 @@ cross-compilation, Wasm targets, custom CFLAGS, and explicitly selected non-Clan
 `LLVM_PROFDATA` can specify the matching profile converter.
 
 To refresh the profile, run `script/train-native-pgo <runtime-checkout> <language> <input-file>...` with a
-WillBooster/tree-sitter checkout containing the native PGO trainer. Use language symbol suffixes `python`.
+WillBooster/tree-sitter checkout at the version printed by `script/runtime-version`. Use `python` as the language.
 Train on representative input and evaluate performance on separate files.
 
 ## Development
