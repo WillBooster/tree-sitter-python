@@ -11,7 +11,7 @@ test('parses deeply indented strings without aborting', () => {
   const directory = fs.mkdtempSync(path.join(repositoryRoot, '.tmp/deep-indentation-'));
   const parserPath = path.join(directory, 'python.so');
   try {
-    execFileSync('script/tree-sitter', ['build', '-o', parserPath, '.'], { cwd: repositoryRoot });
+    execFileSync('script/tree-sitter', ['build', '--debug', '-o', parserPath, '.'], { cwd: repositoryRoot });
     for (const [depth, brackets] of [
       [510, 0],
       [510, 127],
