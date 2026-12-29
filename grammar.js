@@ -94,6 +94,7 @@ module.exports = grammar({
   ],
 
   inline: ($) => [
+    $._statement,
     $._simple_statement,
     $._compound_statement,
     $.keyword_identifier,
@@ -644,17 +645,16 @@ module.exports = grammar({
 
     pair: ($) => seq(field('key', $.expression), ':', field('value', $.expression)),
 
-    list_comprehension: ($) =>
-      seq(OPEN_BRACKET, field('body', choice($.expression, $.list_splat)), $._comprehension_clauses, CLOSE_BRACKET),
+    list_comprehension: ($) => seq(OPEN_BRACKET, $._comprehension, CLOSE_BRACKET),
 
     dictionary_comprehension: ($) =>
       seq(OPEN_BRACE, field('body', choice($.pair, $.dictionary_splat)), $._comprehension_clauses, CLOSE_BRACE),
 
-    set_comprehension: ($) =>
-      seq(OPEN_BRACE, field('body', choice($.expression, $.list_splat)), $._comprehension_clauses, CLOSE_BRACE),
+    set_comprehension: ($) => seq(OPEN_BRACE, $._comprehension, CLOSE_BRACE),
 
-    generator_expression: ($) =>
-      seq(OPEN_PAREN, field('body', choice($.expression, $.list_splat)), $._comprehension_clauses, CLOSE_PAREN),
+    generator_expression: ($) => seq(OPEN_PAREN, $._comprehension, CLOSE_PAREN),
+
+    _comprehension: ($) => seq(field('body', choice($.expression, $.list_splat)), $._comprehension_clauses),
 
     _comprehension_clauses: ($) => seq($.for_in_clause, repeat(choice($.for_in_clause, $.if_clause))),
 
