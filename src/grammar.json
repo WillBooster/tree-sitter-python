@@ -425,8 +425,17 @@
             "type": "FIELD",
             "name": "name",
             "content": {
-              "type": "SYMBOL",
-              "name": "_named_expression_lhs"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "identifier"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "keyword_identifier"
+                }
+              ]
             }
           },
           {
@@ -443,19 +452,6 @@
           }
         ]
       }
-    },
-    "_named_expression_lhs": {
-      "type": "CHOICE",
-      "members": [
-        {
-          "type": "SYMBOL",
-          "name": "identifier"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "keyword_identifier"
-        }
-      ]
     },
     "return_statement": {
       "type": "SEQ",
@@ -5717,6 +5713,7 @@
     "_compound_statement",
     "keyword_identifier",
     "_real_number",
+    "_parameters",
     "_type_or_unpacking",
     "_f_expression"
   ],

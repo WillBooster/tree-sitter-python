@@ -98,6 +98,7 @@ module.exports = grammar({
     $._compound_statement,
     $.keyword_identifier,
     $._real_number,
+    $._parameters,
     $._type_or_unpacking,
     $._f_expression,
   ],
@@ -197,9 +198,10 @@ module.exports = grammar({
     expression_statement: ($) => choice($._expressions, $.assignment, $.augmented_assignment, $.yield),
 
     named_expression: ($) =>
-      prec(PREC.named, seq(field('name', $._named_expression_lhs), ':=', field('value', $.expression))),
-
-    _named_expression_lhs: ($) => choice($.identifier, $.keyword_identifier),
+      prec(
+        PREC.named,
+        seq(field('name', choice($.identifier, $.keyword_identifier)), ':=', field('value', $.expression))
+      ),
 
     return_statement: ($) => seq('return', optional($._expressions)),
 
