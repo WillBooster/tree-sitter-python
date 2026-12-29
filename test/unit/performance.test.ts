@@ -38,13 +38,15 @@ test.each([
   const large = start + line.repeat(20_000) + end;
   parseCpuTime(large);
   parseCpuTime(large);
-  let smallFastest = Infinity;
-  let largeFastest = Infinity;
-  for (let run = 0; run < 5; run++) {
-    smallFastest = Math.min(smallFastest, parseCpuTime(small));
-    largeFastest = Math.min(largeFastest, parseCpuTime(large));
+  const samples = 5;
+  const growthLimit = 18;
+  // A faster small parse could turn a pass into a failure, so finish sampling the denominator first.
+  const smallFastest = Math.min(...Array.from({ length: samples }, () => parseCpuTime(small)));
+  let growth = Infinity;
+  for (let run = 0; run < samples && growth >= growthLimit; run++) {
+    growth = Math.min(growth, parseCpuTime(large) / smallFastest);
   }
-  expect(largeFastest / smallFastest).toBeLessThan(18);
+  expect(growth).toBeLessThan(growthLimit);
 });
 
 // A clock that ticks every few milliseconds reports 0 for a single fast parse, so parses repeat for many ticks.
