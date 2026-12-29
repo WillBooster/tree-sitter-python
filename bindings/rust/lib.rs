@@ -1,7 +1,7 @@
 //! This crate provides Python language support for the [tree-sitter] parsing library.
 //!
-//! Upstream Tree-sitter runtimes and WillBooster runtimes prior to 60.0.3 reject the parser's
-//! ABI (`0x57420017`). Generation, tests and fuzzing use [willbooster-tree-sitter] 61.0.3.
+//! Upstream Tree-sitter runtimes and WillBooster runtimes prior to 62.0.3 reject the parser's
+//! ABI (`0x57420018`). Generation, tests and fuzzing use [willbooster-tree-sitter] 62.0.6.
 //!
 //! Typically, you will use the [`LANGUAGE`] constant to add this language to a
 //! tree-sitter [`Parser`], and then use the parser to parse some code:
@@ -17,7 +17,7 @@
 //! assert!(!tree.root_node().has_error());
 //! ```
 //!
-//! [`Parser`]: https://docs.rs/willbooster-tree-sitter/61.0.3/tree_sitter/struct.Parser.html
+//! [`Parser`]: https://docs.rs/willbooster-tree-sitter/62.0.6/tree_sitter/struct.Parser.html
 //! [tree-sitter]: https://tree-sitter.github.io/
 //! [willbooster-tree-sitter]: https://crates.io/crates/willbooster-tree-sitter
 

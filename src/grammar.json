@@ -4621,25 +4621,8 @@
           "value": "["
         },
         {
-          "type": "FIELD",
-          "name": "body",
-          "content": {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "SYMBOL",
-                "name": "expression"
-              },
-              {
-                "type": "SYMBOL",
-                "name": "list_splat"
-              }
-            ]
-          }
-        },
-        {
           "type": "SYMBOL",
-          "name": "_comprehension_clauses"
+          "name": "_comprehension"
         },
         {
           "type": "ALIAS",
@@ -4709,25 +4692,8 @@
           "value": "{"
         },
         {
-          "type": "FIELD",
-          "name": "body",
-          "content": {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "SYMBOL",
-                "name": "expression"
-              },
-              {
-                "type": "SYMBOL",
-                "name": "list_splat"
-              }
-            ]
-          }
-        },
-        {
           "type": "SYMBOL",
-          "name": "_comprehension_clauses"
+          "name": "_comprehension"
         },
         {
           "type": "ALIAS",
@@ -4753,6 +4719,24 @@
           "value": "("
         },
         {
+          "type": "SYMBOL",
+          "name": "_comprehension"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_close_paren"
+          },
+          "named": false,
+          "value": ")"
+        }
+      ]
+    },
+    "_comprehension": {
+      "type": "SEQ",
+      "members": [
+        {
           "type": "FIELD",
           "name": "body",
           "content": {
@@ -4772,15 +4756,6 @@
         {
           "type": "SYMBOL",
           "name": "_comprehension_clauses"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_close_paren"
-          },
-          "named": false,
-          "value": ")"
         }
       ]
     },
@@ -5709,6 +5684,7 @@
     }
   ],
   "inline": [
+    "_statement",
     "_simple_statement",
     "_compound_statement",
     "keyword_identifier",
