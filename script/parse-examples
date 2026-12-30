@@ -3,12 +3,39 @@
 set -euo pipefail
 
 check=false
+parallel=false
 if [[ ${1-} == --check ]]; then
   check=true
+  # testCommand can kill the whole process group on interruption or timeout.
+  if [[ ${2-} == --private-process-group ]]; then
+    parallel=true
+  fi
 fi
 
-# The checkouts under examples/ belong to this script. It discards local changes to parse the pinned files.
+pids=()
 clone() {
+  if [[ $parallel == false ]]; then
+    prepareCheckout "$@"
+    return
+  fi
+  prepareCheckout "$@" &
+  pids+=("$!")
+  if ((${#pids[@]} == 5)); then
+    waitForCheckouts
+  fi
+}
+
+waitForCheckouts() {
+  local pid status=0
+  for pid in "${pids[@]}"; do
+    wait "$pid" || status=1
+  done
+  pids=()
+  return "$status"
+}
+
+# The checkouts under examples/ belong to this script. It discards local changes to parse the pinned files.
+prepareCheckout() {
   local dir=examples/$1 url=$2 commit=$3 current= filter=--filter=blob:none
   shift 3
   # For whole Python projects a separate blob fetch costs more time than it saves.
@@ -74,6 +101,10 @@ clone black https://github.com/psf/black ffc2ab3ea76c5d6e3eaabf0e3be2ff8da129b44
 # An application on the latest Python, with `match` statements and PEP 695 type parameters
 clone home-assistant https://github.com/home-assistant/core 03973e7343c5c33152639b11161de1f83b05e3a3 \
   '/homeassistant/**/*.py' '!/homeassistant/generated/**' # Apache-2.0
+
+if ((${#pids[@]})); then
+  waitForCheckouts
+fi
 
 files=$(mktemp)
 output=$(mktemp)
