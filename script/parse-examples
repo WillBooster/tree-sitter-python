@@ -79,6 +79,7 @@ export TREE_SITTER_LIBDIR=$PWD/.tmp/tree-sitter-lib
 # Keep the SPDX license of each pin alongside its checkout patterns.
 # Start the two largest checkouts together so their downloads overlap.
 clone cpython https://github.com/python/cpython c6c060843b7635b5a1f82e0983d803eb0d185b5d # Python-2.0
+# This application exercises `match` statements and PEP 695 type parameters.
 clone home-assistant https://github.com/home-assistant/core 03973e7343c5c33152639b11161de1f83b05e3a3 \
   '/homeassistant/**/*.py' '!/homeassistant/generated/**' # Apache-2.0
 clone django https://github.com/django/django dab0a5c47f159eb58472110dcbc10bd4a9b01adb # BSD-3-Clause
